@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오늘의 부적</title>
+<meta name="description" content="폰을 톡 대면 오늘의 기운과 응원 문구가 열리는 디지털 부적">
+<meta property="og:title" content="오늘의 부적">
+<meta property="og:description" content="오늘 하루를 응원하는 작은 기운을 열어 보세요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700&family=Nanum+Brush+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --bg: #f6f1e7;
+    --bg-card: #fffdf8;
+    --ink: #241914;
+    --ink-soft: #63534a;
+    --accent: #a62626;
+    --accent-deep: #7a1919;
+    --gold: #c69a3f;
+    --seal: #b62828;
+    --border: #e3d7c3;
+    --shadow: 0 18px 40px rgba(45, 25, 15, 0.14);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 15% 12%, rgba(198, 154, 63, 0.11), transparent 40%),
+      radial-gradient(circle at 85% 88%, rgba(166, 38, 38, 0.08), transparent 42%);
+    padding: 22px 16px calc(36px + env(safe-area-inset-bottom));
+  }
+
+  .wrap {
+    max-width: 460px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  @media (min-width: 820px) {
+    .wrap {
+      max-width: 860px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 28px;
+      align-items: start;
+      padding-top: 24px;
+    }
+    .header-col {
+      grid-column: 1 / -1;
+      text-align: center;
+    }
+  }
+
+  .header {
+    text-align: center;
+  }
+  .header h1 {
+    margin: 0 0 6px;
+    font-family: Hahmlet, serif;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .header p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  /* Theme Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    min-width: 0;
+  }
+  .tabs.hidden {
+    display: none;
+  }
+  .tab {
+    min-height: 44px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: #fffaf0;
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 2px;
+    white-space: nowrap;
+  }
+  .tab:active { transform: scale(0.96); }
+  .tab[aria-selected="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fffdf8;
+    box-shadow: 0 6px 14px rgba(36, 25, 20, 0.16);
+  }
+
+  /* Main Talisman Card */
+  .talisman-stage { perspective: 1000px; }
+
+  .talisman {
+    position: relative;
+    background: var(--card-bg, #fff7e8);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border: 2px solid var(--gold);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.2s ease;
+    user-select: none;
+  }
+  .talisman:active { transform: scale(0.985); }
+  .talisman.pop { animation: charmPop 0.42s cubic-bezier(0.2, 0.85, 0.3, 1.15); }
+  @keyframes charmPop {
+    0% { transform: scale(0.95) rotate(-1.2deg); }
+    45% { transform: scale(1.02) rotate(0.8deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+
+  .talisman::before {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    background: linear-gradient(120deg, transparent 35%, rgba(255, 248, 220, 0.55) 50%, transparent 65%);
+    transform: translateX(-100%) rotate(8deg);
+    pointer-events: none;
+  }
+  .talisman.pop::before { animation: foilSweep 0.65s ease; }
+  @keyframes foilSweep {
+    0% { transform: translateX(-100%) rotate(8deg); }
+    100% { transform: translateX(100%) rotate(8deg); }
+  }
+
+  .talisman-inner {
+    position: relative;
+    border: 1.5px solid var(--accent);
+    border-radius: 16px;
+    padding: 24px 18px 20px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,248,232,0.2) 100%);
+  }
+
+  .corner {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: var(--gold);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .c-tl { top: 6px; left: 6px; border-width: 2.5px 0 0 2.5px; }
+  .c-tr { top: 6px; right: 6px; border-width: 2.5px 2.5px 0 0; }
+  .c-bl { bottom: 6px; left: 6px; border-width: 0 0 2.5px 2.5px; }
+  .c-br { bottom: 6px; right: 6px; border-width: 0 2.5px 2.5px 0; }
+
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+    letter-spacing: 0.02em;
+  }
+  .owner-badge {
+    font-weight: 600;
+    color: var(--accent-deep);
+  }
+
+  .charm-symbol {
+    font-family: "Nanum Brush Script", Hahmlet, serif;
+    font-size: 76px;
+    line-height: 1.02;
+    color: var(--accent);
+    margin: 4px 0 2px;
+    letter-spacing: 0.06em;
+  }
+  .charm-name {
+    font-family: Hahmlet, serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 14px 0;
+  }
+
+  .fortune-text {
+    font-family: Hahmlet, serif;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--ink);
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    word-break: keep-all;
+  }
+
+  .seal-row {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .energy-box {
+    text-align: left;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .energy-stars {
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .seal {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    border: 2.5px solid var(--seal);
+    color: var(--seal);
+    font-family: Hahmlet, serif;
+    font-size: 26px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-6deg);
+    background: rgba(182, 40, 40, 0.05);
+    flex-shrink: 0;
+  }
+  .talisman.pop .seal { animation: stampLand 0.38s ease; }
+  @keyframes stampLand {
+    0% { transform: scale(1.45) rotate(-14deg); opacity: 0.4; }
+    70% { transform: scale(0.95) rotate(-4deg); opacity: 1; }
+    100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+  }
+
+  /* Lucky Meta Grid */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .meta-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .meta-label {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+  .meta-val {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    word-break: keep-all;
+  }
+
+  .draw-btn {
+    width: 100%;
+    min-height: 52px;
+    border: none;
+    border-radius: 16px;
+    background: var(--accent);
+    color: #fffdf8;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(36, 25, 20, 0.16);
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+  .draw-btn:active { transform: scale(0.97); }
+
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .input-row { display: flex; gap: 8px; }
+  .name-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 14.5px;
+    color: var(--ink);
+    outline: none;
+  }
+  .name-input:focus { border-color: var(--accent); }
+  .save-btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1.5px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .save-btn:active { transform: scale(0.96); }
+
+  .hint {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    margin: 0;
+  }
+  .counter-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+  .side-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .brand-foot {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-soft);
+    opacity: 0.8;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header header-col">
+    <h1 id="pageTitle">오늘의 부적</h1>
+    <p id="pageSub">폰을 톡 댄 순간, 오늘 하루를 응원하는 작은 기운이 열려요.</p>
+  </div>
+
+  <div class="side-stack">
+    <div class="tabs" id="themeTabs" role="tablist" aria-label="부적 종류">
+      <button class="tab" role="tab" data-theme="pass" aria-selected="true">합격</button>
+      <button class="tab" role="tab" data-theme="wealth" aria-selected="false">재물</button>
+      <button class="tab" role="tab" data-theme="drive" aria-selected="false">안전</button>
+      <button class="tab" role="tab" data-theme="mental" aria-selected="false">멘탈</button>
+      <button class="tab" role="tab" data-theme="family" aria-selected="false">가족</button>
+    </div>
+
+    <div class="talisman-stage">
+      <div class="talisman" id="talisman" role="button" tabindex="0" aria-label="부적 터치해서 오늘의 기운 뽑기">
+        <div class="talisman-inner">
+          <span class="corner c-tl"></span>
+          <span class="corner c-tr"></span>
+          <span class="corner c-bl"></span>
+          <span class="corner c-br"></span>
+
+          <div class="top-row">
+            <span id="todayDate"></span>
+            <span class="owner-badge" id="ownerBadge">행운의 주인공</span>
+          </div>
+
+          <div class="charm-symbol" id="charmSymbol">必勝</div>
+          <div class="charm-name" id="charmName">초집중 합격 부적</div>
+
+          <div class="divider"></div>
+
+          <div class="fortune-text" id="fortuneText"></div>
+
+          <div class="seal-row">
+            <div class="energy-box">
+              <div class="energy-stars" id="energyStars">★★★★★</div>
+              <div id="energyLabel">오늘의 기운 96%</div>
+            </div>
+            <div class="seal" id="sealChar">吉</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="side-stack">
+    <div class="meta-grid">
+      <div class="meta-item">
+        <div class="meta-label">행운 숫자</div>
+        <div class="meta-val" id="luckyNum">7</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">행운 컬러</div>
+        <div class="meta-val" id="luckyColor">붉은빛</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">골든 타임</div>
+        <div class="meta-val" id="luckyTime">오후 2시</div>
+      </div>
+    </div>
+
+    <button class="draw-btn" id="drawBtn" type="button">톡! 오늘의 기운 다시 뽑기</button>
+
+    <div class="panel">
+      <div class="panel-title">내 부적에 이름 새기기</div>
+      <div class="input-row">
+        <input class="name-input" id="ownerInput" type="text" maxlength="12" placeholder="이름이나 애칭을 적어 보세요">
+        <button class="save-btn" id="saveOwnerBtn" type="button">저장</button>
+      </div>
+      <p class="hint">적어 둔 이름은 지금 보시는 휴대폰에만 저장되고 외부로 전송되지 않아요.</p>
+    </div>
+
+    <div class="panel">
+      <div class="counter-line">
+        <span>함께한 터치</span>
+        <strong id="tapCountText">0회</strong>
+      </div>
+      <p class="hint">힘이 필요하거나 기분 전환이 필요할 때마다 부적 카드를 톡 눌러 보세요.</p>
+    </div>
+
+    <div class="brand-foot">하two가게</div>
+  </div>
+</div>
+
+<script>
+  const THEMES = {
+    pass: {
+      name: "초집중 합격 부적",
+      symbol: "必勝",
+      seal: "吉",
+      accent: "#a62626",
+      accentDeep: "#7a1919",
+      gold: "#c69a3f",
+      cardBg: "#fff6e7",
+      sealColor: "#b62828",
+      colors: ["주홍빛", "황금빛", "아이보리", "버건디", "네이비"],
+      messages: [
+        "고민하던 문제는 첫 느낌대로 풀어도 괜찮은 날이에요.",
+        "어제 헷갈렸던 한 줄이 오늘은 선명하게 들어와요.",
+        "타이머를 켜고 25분만 버티면 집중력이 확 붙어요.",
+        "긴장될 때는 숨만 세 번 길게 내쉬어도 실수가 줄어요.",
+        "마지막까지 본 사람이 결국 한 문제를 더 맞혀요.",
+        "운보다 준비가 먼저고, 오늘은 둘 다 편을 들어줘요.",
+        "작게 체크해 둔 메모가 뜻밖의 힌트가 될 거예요.",
+        "조급해하지 않아도 순서대로 잘 풀릴 흐름이에요.",
+        "오늘의 키워드는 '정확도'. 속도보다 확인 한 번!",
+        "합격 소식은 생각보다 담담하고 기쁜 얼굴로 와요."
+      ]
+    },
+    wealth: {
+      name: "슬금슬금 재물 부적",
+      symbol: "大吉",
+      seal: "福",
+      accent: "#1e664b",
+      accentDeep: "#144935",
+      gold: "#c69a3f",
+      cardBg: "#f2f8f1",
+      sealColor: "#b62828",
+      colors: ["에메랄드", "황금빛", "크림색", "진초록", "브라운"],
+      messages: [
+        "안 써도 될 지출 하나만 막아도 오늘 번 셈이에요.",
+        "작은 아이디어 하나를 메모해 두면 돈이 될 씨앗이에요.",
+        "조급한 매수보다 기다리는 여유가 지갑을 지켜줘요.",
+        "오늘은 들어오는 복보다 새는 구멍 막는 운이 좋아요.",
+        "미뤄 둔 정리나 환급을 챙기기 딱 좋은 타이밍이에요.",
+        "한 번에 크게 말고, 꾸준하게 쌓이는 흐름이 강해요.",
+        "좋은 거래는 서두르지 않을 때 더 유리하게 잡혀요.",
+        "커피 한 잔 값의 선택이 하루 기분을 살려줘요.",
+        "남들 따라가기보다 내 기준을 지키는 쪽이 이겨요.",
+        "지갑 속 영수증만 비워도 기운이 한결 가벼워져요."
+      ]
+    },
+    drive: {
+      name: "무사고 안전운전 부적",
+      symbol: "平安",
+      seal: "安",
+      accent: "#1f3e6b",
+      accentDeep: "#152b4a",
+      gold: "#c69a3f",
+      cardBg: "#f1f5fb",
+      sealColor: "#b62828",
+      colors: ["딥네이비", "하늘빛", "화이트", "실버", "차콜"],
+      messages: [
+        "오늘 출퇴근길, 끼어드는 차는 한 번 양보하면 마음도 편해요.",
+        "3분 늦어도 괜찮아요. 무사히 도착하는 게 제일 빨라요.",
+        "신호 바뀌는 초록불 끝에서 멈추는 여유가 행운이에요.",
+        "오늘의 안전 거리는 평소보다 반 대 더 넉넉하게!",
+        "어깨 힘 빼고 시선 멀리 두면 운전이 훨씬 부드러워져요.",
+        "사이드미러 한 번 더 본 덕분에 깔끔하게 피해 가는 날이에요.",
+        "집에 가는 길이 가장 좋은 길. 천천히 안전하게 가요.",
+        "비 오는 날이나 밤길엔 속도보다 시야 확보가 최고예요.",
+        "오늘 주차는 한 번에 쏙 들어갈 기분 좋은 운이에요.",
+        "오늘도 사고 0건, 긁힘 0건, 평온하게 귀가합니다."
+      ]
+    },
+    mental: {
+      name: "직장인 칼퇴·멘탈 부적",
+      symbol: "平穩",
+      seal: "平",
+      accent: "#5a325c",
+      accentDeep: "#3f2241",
+      gold: "#c69a3f",
+      cardBg: "#f8f2f9",
+      sealColor: "#b62828",
+      colors: ["플럼", "라벤더", "화이트", "베이지", "슬레이트"],
+      messages: [
+        "오늘은 내 일만 딱 깔끔하게 끝내도 충분히 잘한 거예요.",
+        "애매한 요청엔 바로 답하지 말고 5분만 숨 고르고 답해요.",
+        "남의 급한 일과 내 중요한 일은 분명히 달라요.",
+        "점심시간 10분 산책이 오후 텐션을 구해줄 거예요.",
+        "오늘도 퇴근 버튼은 반드시 눌려요. 조금만 버텨요.",
+        "굳이 설명 길게 안 해도 괜찮은 하루예요.",
+        "실수는 고치면 끝, 자책은 길게 가져가지 마세요.",
+        "물 한 잔 마시고 어깨만 내려도 절반은 회복돼요.",
+        "오늘은 100점 말고 75점으로 통과해도 합격이에요.",
+        "집에 가서 맛있는 거 먹는 생각만 해도 힘이 조금 나요."
+      ]
+    },
+    family: {
+      name: "가정 평안·건강 부적",
+      symbol: "家和",
+      seal: "和",
+      accent: "#8c4a27",
+      accentDeep: "#633219",
+      gold: "#c69a3f",
+      cardBg: "#fcf4eb",
+      sealColor: "#b62828",
+      colors: ["따뜻한 우드", "아이보리", "오트밀", "테라코타", "골드"],
+      messages: [
+        "오늘도 우리 가족 모두 큰 일 없이 무사히 집에 모여요.",
+        "저녁 밥상에서 나누는 짧은 안부 한마디가 제일 큰 복이에요.",
+        "바쁜 하루여도 물 한 잔, 스트레칭 한 번으로 건강 챙겨요.",
+        "다투지 않고 한 번 더 웃어 넘기는 집이 제일 부자예요.",
+        "아이들 웃음소리, 가족의 건강한 하루가 오늘의 가장 큰 행운이에요.",
+        "오늘 집 문을 열기 전엔 밖의 걱정은 잠깐 밖에 두고 들어가요.",
+        "부모님께 보내는 짧은 안부 톡 하나가 따뜻한 기운을 불러와요.",
+        "거창한 선물보다 오늘 저녁 같이 먹는 따뜻한 밥이 최고예요.",
+        "서로 고맙다는 말 한마디만 보태도 집안 공기가 환해져요.",
+        "올 한 해 우리 집, 건강하고 평온하고 웃을 일만 가득하세요."
+      ]
+    }
+  };
+
+  const ALIAS = { safe: "drive" };
+  const TIMES = ["오전 9시", "오전 11시", "오후 1시", "오후 2시", "오후 4시", "저녁 7시", "밤 9시"];
+
+  const params = new URLSearchParams(window.location.search);
+  const rawType = (params.get("type") || "pass").toLowerCase();
+  const initialTheme = THEMES[rawType] ? rawType : (ALIAS[rawType] || "pass");
+  const isLocked = params.get("lock") === "1";
+  const urlName = (params.get("name") || "").trim().slice(0, 12);
+
+  let currentTheme = initialTheme;
+  let lastMsgIdx = -1;
+
+  const root = document.documentElement;
+  const talisman = document.getElementById("talisman");
+  const charmSymbol = document.getElementById("charmSymbol");
+  const charmName = document.getElementById("charmName");
+  const fortuneText = document.getElementById("fortuneText");
+  const sealChar = document.getElementById("sealChar");
+  const energyStars = document.getElementById("energyStars");
+  const energyLabel = document.getElementById("energyLabel");
+  const luckyNum = document.getElementById("luckyNum");
+  const luckyColor = document.getElementById("luckyColor");
+  const luckyTime = document.getElementById("luckyTime");
+  const ownerBadge = document.getElementById("ownerBadge");
+  const ownerInput = document.getElementById("ownerInput");
+  const tapCountText = document.getElementById("tapCountText");
+  const todayDate = document.getElementById("todayDate");
+  const themeTabs = document.getElementById("themeTabs");
+
+  if (isLocked) {
+    themeTabs.classList.add("hidden");
+  }
+
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  todayDate.textContent = `${now.getFullYear()}.${pad(now.getMonth() + 1)}.${pad(now.getDate())}`;
+
+  function readSavedOwner() {
+    try { return localStorage.getItem("charm_owner") || ""; } catch (e) { return ""; }
+  }
+  function readTapCount() {
+    try { return parseInt(localStorage.getItem("charm_taps") || "0", 10) || 0; } catch (e) { return 0; }
+  }
+  function updateOwnerUI(val) {
+    ownerBadge.textContent = val ? `${val}의 부적` : "행운의 주인공";
+  }
+
+  const initialOwner = urlName || readSavedOwner();
+  ownerInput.value = initialOwner;
+  updateOwnerUI(initialOwner);
+  tapCountText.textContent = `${readTapCount()}회`;
+
+  function applyTheme(key, animate = true) {
+    currentTheme = THEMES[key] ? key : "pass";
+    const t = THEMES[currentTheme];
+    root.style.setProperty("--accent", t.accent);
+    root.style.setProperty("--accent-deep", t.accentDeep);
+    root.style.setProperty("--gold", t.gold);
+    root.style.setProperty("--seal", t.sealColor);
+    talisman.style.setProperty("--card-bg", t.cardBg);
+
+    charmSymbol.textContent = t.symbol;
+    charmName.textContent = t.name;
+    sealChar.textContent = t.seal;
+    document.title = t.name;
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.setAttribute("aria-selected", btn.dataset.theme === currentTheme ? "true" : "false");
+    });
+
+    drawFortune(animate, false);
+  }
+
+  function drawFortune(animate = true, countTap = true) {
+    const t = THEMES[currentTheme];
+    let idx = Math.floor(Math.random() * t.messages.length);
+    if (t.messages.length > 1 && idx === lastMsgIdx) {
+      idx = (idx + 1) % t.messages.length;
+    }
+    lastMsgIdx = idx;
+
+    const score = 84 + Math.floor(Math.random() * 16);
+    const num = 1 + Math.floor(Math.random() * 45);
+    const color = t.colors[Math.floor(Math.random() * t.colors.length)];
+    const time = TIMES[Math.floor(Math.random() * TIMES.length)];
+    const stars = score >= 92 ? "★★★★★" : "★★★★☆";
+
+    fortuneText.textContent = t.messages[idx];
+    energyStars.textContent = stars;
+    energyLabel.textContent = `오늘의 기운 ${score}%`;
+    luckyNum.textContent = String(num);
+    luckyColor.textContent = color;
+    luckyTime.textContent = time;
+
+    if (animate) {
+      talisman.classList.remove("pop");
+      void talisman.offsetWidth;
+      talisman.classList.add("pop");
+    }
+
+    if (countTap) {
+      const next = readTapCount() + 1;
+      try { localStorage.setItem("charm_taps", String(next)); } catch (e) {}
+      tapCountText.textContent = `${next}회`;
+    }
+  }
+
+  document.querySelectorAll(".tab").forEach((btn) => {
+    btn.addEventListener("click", () => applyTheme(btn.dataset.theme, true));
+  });
+  document.getElementById("drawBtn").addEventListener("click", () => drawFortune(true, true));
+  talisman.addEventListener("click", () => drawFortune(true, true));
+  talisman.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      drawFortune(true, true);
+    }
+  });
+  document.getElementById("saveOwnerBtn").addEventListener("click", () => {
+    const val = ownerInput.value.trim();
+    try { localStorage.setItem("charm_owner", val); } catch (e) {}
+    updateOwnerUI(val);
+    talisman.classList.remove("pop");
+    void talisman.offsetWidth;
+    talisman.classList.add("pop");
+  });
+
+  applyTheme(initialTheme, false);
+</script>
+</body>
+</html>
