@@ -85,6 +85,24 @@
     line-height: 1.5;
   }
 
+  .year-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 auto 10px;
+    padding: 6px 15px;
+    border-radius: 999px;
+    border: 1.5px solid var(--gold);
+    background: #fff8e6;
+    color: var(--accent-deep);
+    font-family: Hahmlet, serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    box-shadow: 0 4px 10px rgba(198, 154, 63, 0.18);
+  }
+  .year-badge[hidden] { display: none; }
+
   /* Theme Tabs */
   .tabs {
     display: grid;
@@ -312,6 +330,29 @@
   }
   .draw-btn:active { transform: scale(0.97); }
 
+  .share-btn {
+    width: 100%;
+    min-height: 50px;
+    border-radius: 16px;
+    border: 1.5px solid var(--gold);
+    background: #fffaf0;
+    color: var(--accent-deep);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 6px 14px rgba(45, 25, 15, 0.08);
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+  .share-btn:active { transform: scale(0.97); }
+  .share-btn[disabled] { opacity: 0.6; }
+  .share-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .center-note { text-align: center; }
+
   .panel {
     background: var(--bg-card);
     border: 1px solid var(--border);
@@ -361,6 +402,7 @@
     color: var(--ink-soft);
     line-height: 1.5;
     margin: 0;
+    word-break: keep-all;
   }
   .counter-line {
     display: flex;
@@ -381,11 +423,32 @@
     opacity: 0.8;
     margin-top: 4px;
   }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 14px);
+    max-width: min(88vw, 420px);
+    background: rgba(36, 25, 20, 0.92);
+    color: #fffaf0;
+    font-size: 13px;
+    line-height: 1.45;
+    padding: 11px 16px;
+    border-radius: 14px;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="header header-col">
+    <div class="year-badge" id="yearBadge" hidden>2027 정미년 · 복슬복슬 복이 가득</div>
     <h1 id="pageTitle">오늘의 부적</h1>
     <p id="pageSub">폰을 톡 댄 순간, 오늘 하루를 응원하는 작은 기운이 열려요.</p>
   </div>
@@ -400,7 +463,7 @@
     </div>
 
     <div class="talisman-stage">
-      <div class="talisman" id="talisman" role="button" tabindex="0" aria-label="부적 터치해서 오늘의 기운 뽑기">
+      <div class="talisman" id="talisman" role="button" tabindex="0" aria-label="부적을 눌러 오늘의 기운 보기">
         <div class="talisman-inner">
           <span class="corner c-tl"></span>
           <span class="corner c-tr"></span>
@@ -447,7 +510,15 @@
       </div>
     </div>
 
-    <button class="draw-btn" id="drawBtn" type="button">톡! 오늘의 기운 다시 뽑기</button>
+    <button class="draw-btn" id="drawBtn" type="button">톡! 오늘의 기운 다시 보기</button>
+
+    <div class="side-stack" style="gap: 8px;">
+      <button class="share-btn" id="shareBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
+        <span>오늘의 부적 카드 저장하기</span>
+      </button>
+      <p class="hint center-note">인스타 스토리·카톡으로 보낼 수 있는 이미지 카드예요. 카드에 백업 QR도 함께 담겨 있어요.</p>
+    </div>
 
     <div class="panel">
       <div class="panel-title">내 부적에 이름 새기기</div>
@@ -463,12 +534,13 @@
         <span>함께한 터치</span>
         <strong id="tapCountText">0회</strong>
       </div>
-      <p class="hint">힘이 필요하거나 기분 전환이 필요할 때마다 부적 카드를 톡 눌러 보세요.</p>
+      <p class="hint">오늘의 운세는 하루 동안 그대로이고, 자정(0시)이 지나면 새로 바뀌어요. 힘이 필요할 때마다 부적 카드를 톡 눌러 보세요.</p>
     </div>
 
     <div class="brand-foot">하two가게</div>
   </div>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
   const THEMES = {
@@ -493,6 +565,38 @@
         "조급해하지 않아도 순서대로 잘 풀릴 흐름이에요.",
         "오늘의 키워드는 '정확도'. 속도보다 확인 한 번!",
         "합격 소식은 생각보다 담담하고 기쁜 얼굴로 와요."
+      ],
+      newYear: [
+        "2027 정미년, 준비한 만큼 정직하게 빛나는 합격의 해가 될 거예요.",
+        "새해 첫 계획표부터 차근차근, 올해의 합격 소식이 문 앞에 와 있어요.",
+        "정미년에는 어려운 문제일수록 차분히 풀리는 날이 많아요.",
+        "새해 아침의 작은 복습이 1년의 든든한 실력이 돼요.",
+        "2027년, 여러 번의 시험 끝에 웃는 얼굴로 합격증을 들게 돼요.",
+        "양처럼 차근차근 걸어가도 목표한 곳에는 꼭 닿아요.",
+        "새해엔 긴장보단 자신감이 먼저 떠오르는 날이에요.",
+        "정미년 첫 도전이 좋은 결과로 이어져 한 해가 가볍게 열려요.",
+        "올해는 매일 25분의 집중이 큰 차이를 만들어 줘요.",
+        "새해의 좋은 소식은 꾸준히 해 온 사람에게 먼저 찾아와요.",
+        "2027년, 면접장에서도 평소의 실력이 그대로 나와요.",
+        "정미년에는 모르는 것 하나를 알게 되는 기쁨이 자주 찾아와요.",
+        "새해엔 실수해도 금방 되돌릴 수 있는 여유가 함께해요.",
+        "올해의 자격증, 생각보다 가볍게 손에 들어올 거예요.",
+        "정미년 공부방의 불빛이 올해의 가장 좋은 운을 불러요.",
+        "새해에는 어제보다 한 문제 더 맞히는 날이 쌓여요.",
+        "2027년, 합격의 기쁨을 가족과 함께 나누는 날이 와요.",
+        "양의 해에는 느긋한 마음이 오히려 집중을 불러와요.",
+        "새해 첫 시험, 예상보다 편안한 마음으로 치르게 돼요.",
+        "올해는 외운 것보다 이해한 것이 오래 남아요.",
+        "정미년에는 좋은 스터디, 좋은 선생님을 만나는 운이 있어요.",
+        "새해엔 '나중에'보다 '지금 한 줄'이 합격을 당겨 줘요.",
+        "2027년, 결과 발표를 확인하는 날 자신 있게 웃게 돼요.",
+        "정미년의 노력은 하나도 버려지지 않고 점수로 돌아와요.",
+        "새해에는 시험 당일 컨디션까지 편을 들어줘요.",
+        "올해의 목표는 하나만 정해도 충분해요. 그 하나를 꼭 이뤄요.",
+        "정미년, 어려운 관문일수록 통과 후가 더 반짝여요.",
+        "새해엔 포기하고 싶던 과목이 의외로 재미있어져요.",
+        "2027년, 합격을 향한 걸음은 늦어도 방향이 맞아요.",
+        "정미년 한 해, 원하는 곳에 이름을 올리는 기쁨을 누려요."
       ]
     },
     wealth: {
@@ -516,6 +620,38 @@
         "커피 한 잔 값의 선택이 하루 기분을 살려줘요.",
         "남들 따라가기보다 내 기준을 지키는 쪽이 이겨요.",
         "지갑 속 영수증만 비워도 기운이 한결 가벼워져요."
+      ],
+      newYear: [
+        "2027 정미년, 새는 돈을 막고 들어오는 복을 넓히는 한 해가 돼요.",
+        "새해의 작은 부수입이 일 년을 든든하게 받쳐 줘요.",
+        "정미년에는 작은 아이디어가 알맹이 있는 수익으로 자라요.",
+        "올해는 지갑 속 정리 한 번이 생각보다 큰 돈을 지켜 줘요.",
+        "새해엔 꼼꼼히 비교하고 고르는 습관이 복을 불러요.",
+        "2027년, 한 번에 크게보다 꾸준하게 쌓는 쪽이 이겨요.",
+        "정미년, 아끼는 대신 쓸 곳에 쓰는 현명한 씀씀이가 좋아요.",
+        "새해에는 좋은 상품과 좋은 손님이 자연스럽게 이어져요.",
+        "올해는 미뤄 둔 환급과 포인트를 찾는 재미가 쏠쏠해요.",
+        "양의 해처럼 한 발씩 부자가 되어 가는 걸음이 편해요.",
+        "2027년, 첫 거래의 인연이 길게 이어지는 단골이 돼요.",
+        "새해엔 이달의 수익이 지난달보다 한 뼘 자라는 게 보여요.",
+        "정미년의 재물운은 조급하지 않은 사람 곁에 머물러요.",
+        "올해는 하나를 잘 팔아 열 명에게 인정받는 쪽이 좋아요.",
+        "새해에는 작은 가격의 결단도 기분 좋은 결과로 돌아와요.",
+        "2027년, 가계부 한 줄 쓰는 습관이 새는 구멍을 찾아 줘요.",
+        "정미년엔 웃돈 손님이 웃으면서 다시 찾아오는 날이 있어요.",
+        "새해엔 투자도 공부도 서두르지 않을 때 더 잘 풀려요.",
+        "올해의 첫 수익금은 맛있는 한 끼로 나를 칭찬해 줘도 좋아요.",
+        "정미년, 재고보다 고객의 고맙다는 말을 먼저 모으는 해가 돼요.",
+        "새해엔 생각지 못한 곳에서 소소한 행운이 들어와요.",
+        "2027년, 정직하게 쌓은 신뢰가 가장 큰 재산이 돼요.",
+        "정미년에는 월급날 말고도 반가운 입금이 생겨요.",
+        "새해엔 바쁜 날일수록 지출 메모가 나를 구해 줘요.",
+        "올해는 가격표에 자신감을 얹어도 손님이 와 줘요.",
+        "정미년, 해보지 못했던 부업이 좋은 씨앗이 돼요.",
+        "새해엔 큰 지출보다 큰 기회를 세어 보는 쪽이 유리해요.",
+        "2027년, 안 쓰는 물건을 정리해서 새 기운과 새 용돈을 얻어요.",
+        "정미년에는 여유 돈만큼 마음의 여유도 함께 쌓여요.",
+        "새해 한 해, 벌어들인 돈이 가장 기분 좋은 뿌리가 돼요."
       ]
     },
     drive: {
@@ -539,6 +675,38 @@
         "비 오는 날이나 밤길엔 속도보다 시야 확보가 최고예요.",
         "오늘 주차는 한 번에 쏙 들어갈 기분 좋은 운이에요.",
         "오늘도 사고 0건, 긁힘 0건, 평온하게 귀가합니다."
+      ],
+      newYear: [
+        "2027 정미년, 한 해 내내 무사고·무위반으로 안전운전 이어가요.",
+        "새해 첫 출근길부터 여유롭게 출발하면 한 해 운이 풀려요.",
+        "정미년에는 끼어드는 차 한 대 양보하는 배려가 복으로 돌아와요.",
+        "올해는 속도보다 분위기, 양보 한 번으로 가는 길이 편해요.",
+        "새해엔 빗길·눈길 미끄러운 길일수록 천천히 가면 안전해요.",
+        "2027년, 시야가 좋아지고 멀리 보는 습관이 생겨요.",
+        "정미년, 출발 전 한 번 둘러보는 습관이 사고 하나를 막아 줘요.",
+        "새해에는 주차 운이 좋아 한 번에 쏙 들어가요.",
+        "올해는 피곤한 날일수록 쉬어 가는 게 제일 빠른 길이에요.",
+        "양처럼 느긋한 마음으로 운전하면 차도 편해져요.",
+        "2027년, 안전벨트와 신호 지키기로 하루의 기운을 단단히 챙겨요.",
+        "새해엔 교통 정보 확인 한 번이 막히는 길을 피하게 해요.",
+        "정미년에는 무사히 도착하는 그 사실이 가장 큰 행운이에요.",
+        "올해는 가족과의 약속 시간보다 안전한 도착을 먼저 생각해요.",
+        "새해엔 낯선 길도 표지가 순서대로 눈에 들어와요.",
+        "2027년, 정비 잘 챙긴 차가 힘들 때 힘이 돼요.",
+        "정미년, 초록불 끝에서 멈추는 여유가 좋은 운을 불러요.",
+        "새해에는 급제동 없이 매끄럽게 흘러가는 날이 많아요.",
+        "올해는 운전석에서 화내는 대신 음악 한 곡 틀어요.",
+        "양의 해처럼 온화한 운전이 나의 안전을 지켜 줘요.",
+        "2027년, 오늘도 사고 0건·긁힘 0건·평온한 귀가를 약속해요.",
+        "새해엔 밤길 라이트를 조금 일찍 켜는 센스가 빛나요.",
+        "정미년에는 먼 길을 가도 지루하지 않을 만큼 여유가 있어요.",
+        "새해 첫 드라이브가 기분 좋은 출발이 돼요.",
+        "올해는 신호 깜빡이 한 번 더 보여 주는 매너가 운을 불러요.",
+        "정미년에는 막히는 길에서도 마음만은 막히지 않아요.",
+        "새해엔 3분 먼저 나서는 여유가 10분의 평안을 가져와요.",
+        "2027년, 가는 길도 오는 길도 무탈하기만 하면 충분해요.",
+        "정미년, 안전운전 365일의 기록이 자랑이 돼요.",
+        "새해 한 해, 소중한 사람들과 안전하게 오가는 모든 길에 복이 있어요."
       ]
     },
     mental: {
@@ -562,6 +730,38 @@
         "물 한 잔 마시고 어깨만 내려도 절반은 회복돼요.",
         "오늘은 100점 말고 75점으로 통과해도 합격이에요.",
         "집에 가서 맛있는 거 먹는 생각만 해도 힘이 조금 나요."
+      ],
+      newYear: [
+        "2027 정미년, 내 일만 깔끔하게 끝내는 멋진 한 해가 돼요.",
+        "새해엔 애매한 요청에 '잠시만요'라고 말할 용기가 생겨요.",
+        "정미년에는 칼퇴하는 날이 생각보다 많아져요.",
+        "올해는 100점 말고 75점으로도 통과하는 여유가 있어요.",
+        "새해엔 남의 급한 일과 내 중요한 일을 잘 구분하게 돼요.",
+        "2027년, 물 한 잔 마시고 어깨를 내리는 데 성공해요.",
+        "정미년에는 나를 지키는 말 한마디가 관계를 더 편하게 해요.",
+        "새해엔 웃음이 오가는 팀에 있을 운이 있어요.",
+        "양처럼 마음 편히 쉬는 날도 일정의 중요한 부분이에요.",
+        "올해는 실수해도 자책 없이 바로 고치는 날이 많아요.",
+        "2027년, 점심시간 산책이 오후의 나를 구해 줘요.",
+        "새해엔 퇴근 알람이 반가운 소식처럼 들려요.",
+        "정미년에는 '오늘은 여기까지'라고 말하고 문을 닫아요.",
+        "올해는 감정 소비가 줄고 일 잘한 인정은 제대로 받아요.",
+        "새해엔 의욕이 넘치는 날과 느긋한 날 모두 괜찮아요.",
+        "2027년, 좋은 동료 한 명 덕분에 출근이 가벼워져요.",
+        "정미년에는 회의에서 내 의견 한 번은 꼭 말해 봐요.",
+        "새해엔 책상 위가 정리되면서 머리도 같이 정리돼요.",
+        "올해는 일의 속도보다 방향이 맞는지 자주 확인해요.",
+        "양의 해처럼 보드랍고 단단한 마음을 가져 봐요.",
+        "2027년, 고맙다는 말 한마디로 하루가 한결 따뜻해져요.",
+        "새해엔 주말에 일 생각이 덜 나는 날도 생겨요.",
+        "정미년에는 내 페이스대로 일하는 날이 많아져요.",
+        "새해 첫 출근이 지난해보다 훨씬 가볍게 느껴져요.",
+        "올해는 일 잘하는 나와 푹 쉬는 나 둘 다 챙겨요.",
+        "정미년에는 3시의 커피가 달콤하게 느껴지는 날이 있어요.",
+        "2027년, 성과도 쌓고 기분도 챙기는 한 해가 돼요.",
+        "새해엔 부담스러운 부탁 뒤에 '다음엔 미리 알려 주세요'가 자연스러워요.",
+        "정미년, 오늘 하루 잘 버틴 나에게 고맙다고 말해요.",
+        "새해 한 해, 일터에서 웃을 일이 더 많이 생겨요."
       ]
     },
     family: {
@@ -585,8 +785,49 @@
         "거창한 선물보다 오늘 저녁 같이 먹는 따뜻한 밥이 최고예요.",
         "서로 고맙다는 말 한마디만 보태도 집안 공기가 환해져요.",
         "올 한 해 우리 집, 건강하고 평온하고 웃을 일만 가득하세요."
+      ],
+      newYear: [
+        "2027 정미년, 우리 가족 모두 건강하고 평안한 한 해가 돼요.",
+        "새해 아침에 부엌에서 나는 향이 평안의 시작이 돼요.",
+        "정미년에는 식탁에 웃음소리가 더 자주 오르는 집이 돼요.",
+        "올해는 가족 모두 큰 병 없이 무사히 흘러가요.",
+        "새해엔 서로 고맙다는 말을 아끼지 않는 집으로 채워요.",
+        "2027년, 아이들 키가 자라는 만큼 가정의 복도 자라요.",
+        "정미년에는 부모님께 짧은 안부 전화 한 통이 따뜻한 기운을 불러요.",
+        "새해엔 가족과 함께 웃을 시간이 생각보다 넉넉해요.",
+        "양처럼 포근한 집안 공기가 한 해 내내 머물러요.",
+        "올해는 다투는 날에도 금방 화해하는 날이 더 많아요.",
+        "2027년, 가족의 생일과 명절이 기분 좋은 기억으로 남아요.",
+        "새해에는 함께 먹는 저녁 밥 한 끼가 가장 큰 복이 돼요.",
+        "정미년에는 가족 중 누군가의 좋은 소식이 집을 환하게 밝혀요.",
+        "올해는 부모님의 환한 미소를 자주 볼 수 있어요.",
+        "새해엔 아이들의 작은 성장이 가족 모두에게 선물이 돼요.",
+        "2027년, 온 가족이 함께 웃으며 사진 한 장을 남겨요.",
+        "정미년에는 집안에 좋은 소식과 기쁜 일이 잇따라 들어와요.",
+        "새해에는 형제·자매·친척과의 연락이 한 뼘 더 가까워져요.",
+        "올해는 가족과의 약속을 미루지 않고 잘 지켜요.",
+        "양의 해에는 베푸는 마음이 우리 집에 모여 들어요.",
+        "2027년, 감기 같은 작은 병도 금방 이겨 내는 한 해예요.",
+        "새해엔 명절 음식 준비가 설레는 기다림으로 바뀌어요.",
+        "정미년에는 가족 모두가 잠자리에 편안히 든다는 게 가장 큰 행복이에요.",
+        "올해는 부모님 건강 검진 결과도 기분 좋게 받게 돼요.",
+        "새해엔 아이들의 등굣길이 안전하고 반가운 인사로 채워져요.",
+        "2027년, 가족과 함께하는 저녁 산책이 좋은 기운을 키워요.",
+        "정미년에는 집안 대소사가 차분히 잘 마무리돼요.",
+        "새해에는 오랜만에 온 가족이 한자리에 모이는 날이 있어요.",
+        "올해는 가족 한 사람 한 사람의 꿈을 함께 응원해요.",
+        "새해 한 해, 우리 가족 모두가 서로의 편이 되어 주길 빌어요."
       ]
     }
+  };
+
+  /* 백업 QR — 주제별·연도별 today-charm 주소 (QR 매트릭스 사전 생성, 외부 서비스 없음) */
+  const QR_CODES = {
+    pass: { basic: "37:/sRXq/wRmmLQbpyd7Lt0MwPF269BuC7BcNE9B/qqqq/gBwuBAH8M8+GMp1VOCpnvNr6W2zFPRCw1Z4dvUmnFxrE+LNrxPTHX42PeKcjivMhJukkI3IsGx5qULx4lsFiPfl7n9aKIuQiyyWkWuPDjKqqq7+euQ4hoKrS+hsMzM/xLq2xwr/sAT2+sS/umECswUHDzEbqwJf+t1HhpFK6lnYdTBcj6ex/jCbYfgA==", year: "41:/qYGb7/BGFs8EG6CW1ALt0OihkXbqTOAmuwXBxzRB/qqqqr+ABr4EwB/csPNGMarn1PVUv0lDrxWLipCMpa89N9YeYp6oJv+2Nt3QSgB9vZieipfsd7TxgFJhNzxtX0Gu0aSaSZJqeT22TFpIz25af09vejYkRDV0HJwYx+h3AckMECDltTLIycmEQxEhjKcYhTH+XeK4VV/7sqgYcP5U/n9AMmykuDk+wBawKTE/6XXvOqQVZhK8YuqExuPpdd1LlKK6+Tg9fEFJuFVEv4cp+8aAA==" },
+    wealth: { basic: "41:/vybS7/BLMS9EG6bxXQLt0uqxkXbrxOgmuwVJwzRB/qqqqr+AN58EwB/eEnNGMCuxhPVz5klLrQJvgtSMpK8bE/Ua+raYpb8+dGu5SmJFBYjer48e/fTxlArltz1/gynO0Cm7yfJqufQiRFtLx+JeUztJXDY+QlRkHJol99r3AKKqIyDlsDJZScuB41Hhj6qcwXHe23IZbXy7ttguIP5SxXlEMmuqq7k+wB0CeTE/6IsPuqQUa4ZMYurU1uvpdZGDkKW6n1w9f0FIu1VEv48Ke8eAA==", year: "41:/vjfS7/BPfStEG6aXOQLt0NuzoXbr3OCmuwWJizRB/qqqqr+ABK8EwB/VidNGMS2RlPV359FLrQQPSpyMpb9bV9Ua6oSot/+2dXOgygZBzYheuKsa/bT/NAplNzx1ownu0Su6+NJq/HQiXFtLzy4aUyuvWjY+WvVlHJptv0D3ANOqdmDlsDPQScmDoxWhj6qcgTH8W2IaXW97stC2MP5UyXVIMmmKr71+wBWCebE/7q9PmqQUeJZMYutc1uvpdZHPkKa63xw9fkF4qlVEv5+K+8eAA==" },
+    drive: { basic: "37:/lMRW/wSoIFQbqylDrt0IobV26tgfy7BU18lB/qqqq/gADf0AErLb7WnKWWt5KrgDl8Z40mISlkhtkBzam9H/lM+L0zJzbvOkqSuroyTfwqwWccoqKXlSInViQJi/SNYYyYWK7prCfU98Z6RRIHke2y2nyegW2vGCbvmZUxrTjt33HgR6f8AQMeUa/jltivQT2SDFrqHDY/t00Damq6Xu0TdBVmPZ2/me3EDgA==", year: "41:/qUuq7/BNL4PEG6E6+SLt0egoMXbqxXAmuwVNAzRB/qqqqr+AJ64EwB/eolNGOo/V5PV4plFDqQJvjtSPpit/UfYd+jwRF3+2OOBwykZY8UAerpsWObTzthqptzx/Aa8O0KUEUgJquCi2zBt5R6YaV44vGjY+BAdlHJT/1ep3AdMfVmDlvmvRyc+FRxmhjKeopRPcW/ow7H/7srN1oP5Q1cKYcmisK/c+wBKwYXE/6kwpOqQUrMncYuqNGmvpdRFD0K66mXw9fEF7qVVEv56R+8eAA==" },
+    mental: { basic: "41:/tWY67/BKMj5EG6Zg3ILt0uoxEXbrxOgmuwVJwzRB/qqqqr+AN58EwB/eEnNGNiuxhPVx5klLrQJrgtSMpCsbE/Ua+raYJb8+NGm5SmJWB4jer460ffTxli6htz1/kinO0Cn/yfJqubAiRFpLx+JeU/tJXDY+BlRkHJoB19r3AKQKIyDlsyJZScuB71Hhj6qYwXHe23KRZXy7trwsAP5S10lUMmuwOTk+wB5wOXE/6BqPuqQU40LMYurQ1qvpdZGDkKW6n1w9f0FIu1VEv48Ke8eAA==", year: "41:/lHc67/BVE4yUG6jd1TLt0NszIXbosVZ8uwRS5oJB/qqqqr+AKRnfgB2O5GWA1y2RlPV+qmeQwLLAJypXyTtbV9UbgzJzWklvWMd7p4ZSz4helZxrEAIkG5j6Wox1sgnu1I0llWSxmYb5MexLzy4aU190N4DlckO+cSyJn0D3AMORG9Y+3rULJH9brxWhj6hL7IcnNtBJONmgsrS0EP4OtvODX9/LUIu/oBbwOfE/44gU+pQXneQUTulY1qvpdScU/RC6sqrmE8F4qlVEv4lRlnFAA==" },
+    family: { basic: "41:/vSiy7/BLIh9EG6dxVYLt0mI5EXbrxOgmuwVJwzRB/qqqqr+AN58EwB/eEnNGOjuxhPVx7klLrQLvgtSMpK8bE/Ua+raYpb8+VE+ZSmJEJpjer46HffTxkgyhtz1/GynO0Cn7CbJqubQiRFtbx+JeU7tJXDY+AlRkHJoF19r3AKqaIyDlsSpZScuB51Hhj6qYwXHe23IR5fy7ttooIP5S1UhEMmugkjk+wBpDfXE/6BMHOqQUY8ZMYurU1uvpdZGDkKW6n1w9f0FIu1VEv48Ke8eAA==", year: "41:/nDmy7/BUA62UG6nMXDLt0FM7IXbosVZ8uwRS5oJB/qqqqr+AKRnfgB2O5GWA2z2RlPV+omeQwLJEJypXyb9bV9UbgzJz2klvOOFbp4ZA7phelZxYEAIkH7r6Wox1Ownu1I0hVSSxmYL5Me1bzy4aUx90N4DldkO+cSyNn0D3AM0BG9Y+3L0LJH9bpxWhj6hL7IcnNtDJuFmgstKwMP4OtPKTX9/b+4u/oBLDffE/44GcepQXHWCUTulc1uvpdScU/RC6sqrmE8F4qlVEv4lRlnFAA==" }
   };
 
   const ALIAS = { safe: "drive" };
@@ -597,9 +838,12 @@
   const initialTheme = THEMES[rawType] ? rawType : (ALIAS[rawType] || "pass");
   const isLocked = params.get("lock") === "1";
   const urlName = (params.get("name") || "").trim().slice(0, 12);
+  const YEAR_MODE = params.get("year") === "2027";
 
   let currentTheme = initialTheme;
-  let lastMsgIdx = -1;
+  let currentFortune = null;
+  let today = null;
+  let currentOwner = "";
 
   const root = document.documentElement;
   const talisman = document.getElementById("talisman");
@@ -617,15 +861,92 @@
   const tapCountText = document.getElementById("tapCountText");
   const todayDate = document.getElementById("todayDate");
   const themeTabs = document.getElementById("themeTabs");
+  const yearBadge = document.getElementById("yearBadge");
+  const pageSub = document.getElementById("pageSub");
+  const shareBtn = document.getElementById("shareBtn");
+  const toast = document.getElementById("toast");
+
+  const pad = (n) => String(n).padStart(2, "0");
 
   if (isLocked) {
     themeTabs.classList.add("hidden");
   }
+  if (YEAR_MODE) {
+    yearBadge.hidden = false;
+    pageSub.textContent = "정미년 새해, 폰을 톡 댄 순간 오늘의 새해 덕담이 열려요.";
+  }
 
-  const now = new Date();
-  const pad = (n) => String(n).padStart(2, "0");
-  todayDate.textContent = `${now.getFullYear()}.${pad(now.getMonth() + 1)}.${pad(now.getDate())}`;
+  /* ---------- 날짜(KST) ---------- */
+  const kstDateFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" });
+  function getKstDateInfo(d = new Date()) {
+    let y, m, day;
+    try {
+      const parts = kstDateFmt.formatToParts(d);
+      const get = (t) => parseInt(parts.find((p) => p.type === t).value, 10);
+      y = get("year"); m = get("month"); day = get("day");
+    } catch (e) {
+      const k = new Date(d.getTime() + 9 * 3600 * 1000);
+      y = k.getUTCFullYear(); m = k.getUTCMonth() + 1; day = k.getUTCDate();
+    }
+    const dayIndex = Math.floor(Date.UTC(y, m - 1, day) / 86400000);
+    return {
+      y, m, d: day,
+      key: `${y}-${pad(m)}-${pad(day)}`,
+      disp: `${y}.${pad(m)}.${pad(day)}`,
+      weekday: new Date(Date.UTC(y, m - 1, day)).getUTCDay(),
+      dayIndex
+    };
+  }
 
+  /* ---------- 날짜 시드 결정형 운세 (같은 날·같은 부적 = 같은 결과, 자정 리셋) ---------- */
+  function xmur3(str) {
+    let h = 1779033703 ^ str.length;
+    for (let i = 0; i < str.length; i++) {
+      h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+      h = (h << 13) | (h >>> 19);
+    }
+    return function () {
+      h = Math.imul(h ^ (h >>> 16), 2246822507);
+      h = Math.imul(h ^ (h >>> 13), 3266489909);
+      return (h ^= h >>> 16) >>> 0;
+    };
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function getMessages(themeKey) {
+    const t = THEMES[themeKey];
+    return YEAR_MODE ? t.newYear : t.messages;
+  }
+  function computeFortune(themeKey, info) {
+    const t = THEMES[themeKey];
+    const msgs = getMessages(themeKey);
+    const modeTag = YEAR_MODE ? "2027" : "base";
+    const offset = xmur3("offset|" + themeKey + "|" + modeTag)() % msgs.length;
+    const msgIdx = ((info.dayIndex % msgs.length) + offset) % msgs.length;
+    const rnd = mulberry32(xmur3("fortune|" + info.key + "|" + themeKey + "|" + modeTag)());
+    const score = 84 + Math.floor(rnd() * 16);
+    const num = 1 + Math.floor(rnd() * 45);
+    const color = t.colors[Math.floor(rnd() * t.colors.length)];
+    const time = TIMES[Math.floor(rnd() * TIMES.length)];
+    return { msg: msgs[msgIdx], msgIdx, score, num, color, time, stars: score >= 92 ? "★★★★★" : "★★★★☆" };
+  }
+
+  /* ---------- 토스트 ---------- */
+  let toastTimer = 0;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+  }
+
+  /* ---------- 저장된 이름·터치 횟수 ---------- */
   function readSavedOwner() {
     try { return localStorage.getItem("charm_owner") || ""; } catch (e) { return ""; }
   }
@@ -633,6 +954,7 @@
     try { return parseInt(localStorage.getItem("charm_taps") || "0", 10) || 0; } catch (e) { return 0; }
   }
   function updateOwnerUI(val) {
+    currentOwner = val || "";
     ownerBadge.textContent = val ? `${val}의 부적` : "행운의 주인공";
   }
 
@@ -653,7 +975,7 @@
     charmSymbol.textContent = t.symbol;
     charmName.textContent = t.name;
     sealChar.textContent = t.seal;
-    document.title = t.name;
+    document.title = YEAR_MODE ? `2027 정미년 · ${t.name}` : t.name;
 
     document.querySelectorAll(".tab").forEach((btn) => {
       btn.setAttribute("aria-selected", btn.dataset.theme === currentTheme ? "true" : "false");
@@ -663,25 +985,17 @@
   }
 
   function drawFortune(animate = true, countTap = true) {
-    const t = THEMES[currentTheme];
-    let idx = Math.floor(Math.random() * t.messages.length);
-    if (t.messages.length > 1 && idx === lastMsgIdx) {
-      idx = (idx + 1) % t.messages.length;
-    }
-    lastMsgIdx = idx;
+    today = getKstDateInfo();
+    const f = computeFortune(currentTheme, today);
+    currentFortune = f;
 
-    const score = 84 + Math.floor(Math.random() * 16);
-    const num = 1 + Math.floor(Math.random() * 45);
-    const color = t.colors[Math.floor(Math.random() * t.colors.length)];
-    const time = TIMES[Math.floor(Math.random() * TIMES.length)];
-    const stars = score >= 92 ? "★★★★★" : "★★★★☆";
-
-    fortuneText.textContent = t.messages[idx];
-    energyStars.textContent = stars;
-    energyLabel.textContent = `오늘의 기운 ${score}%`;
-    luckyNum.textContent = String(num);
-    luckyColor.textContent = color;
-    luckyTime.textContent = time;
+    todayDate.textContent = today.disp;
+    fortuneText.textContent = f.msg;
+    energyStars.textContent = f.stars;
+    energyLabel.textContent = `오늘의 기운 ${f.score}%`;
+    luckyNum.textContent = String(f.num);
+    luckyColor.textContent = f.color;
+    luckyTime.textContent = f.time;
 
     if (animate) {
       talisman.classList.remove("pop");
@@ -693,9 +1007,289 @@
       const next = readTapCount() + 1;
       try { localStorage.setItem("charm_taps", String(next)); } catch (e) {}
       tapCountText.textContent = `${next}회`;
+      showToast("오늘의 운세는 하루 동안 그대로예요. 내일 자정에 새로 나와요!");
     }
   }
 
+  /* ---------- 자정(KST) 리셋 ---------- */
+  let midnightTimer = 0;
+  function scheduleMidnight() {
+    clearTimeout(midnightTimer);
+    const now = Date.now();
+    const kstMs = now + 9 * 3600 * 1000;
+    const nextMidnightKst = (Math.floor(kstMs / 86400000) + 1) * 86400000;
+    const delay = Math.min(Math.max(nextMidnightKst - kstMs + 500, 1000), 2147480000);
+    midnightTimer = setTimeout(() => {
+      const info = getKstDateInfo();
+      if (!today || info.key !== today.key) drawFortune(false, false);
+      scheduleMidnight();
+    }, delay);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    const info = getKstDateInfo();
+    if (!today || info.key !== today.key) {
+      drawFortune(false, false);
+      scheduleMidnight();
+    }
+  });
+
+  /* ---------- 공유 카드 (1080×1350 PNG, 서버 저장 없음) ---------- */
+  let fontsReady = (async () => {
+    try {
+      if (document.fonts && document.fonts.load) {
+        await Promise.all([
+          document.fonts.load('700 60px Hahmlet', '오늘의 부적 2027 정미년'),
+          document.fonts.load('600 50px Hahmlet', '가나다라마바사아자차카타파하'),
+          document.fonts.load('400 200px "Nanum Brush Script"', '必勝大吉平安平穩家和'),
+          document.fonts.load('700 40px "Pretendard Variable"', '행운의 주인공 0123456789'),
+          document.fonts.load('600 40px "Pretendard Variable"', '행운의 주인공 0123456789'),
+          document.fonts.load('500 40px "Pretendard Variable"', '행운의 주인공 0123456789'),
+          document.fonts.load('400 30px "Pretendard Variable"', '행운의 주인공 0123456789')
+        ]);
+      }
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    } catch (e) {}
+  })();
+
+  function hexToRgb(hex) {
+    let h = String(hex).replace("#", "");
+    if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function rr(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+  function wrapText(ctx, text, maxWidth) {
+    const words = String(text).split(/\s+/);
+    const lines = [];
+    let line = "";
+    for (const w of words) {
+      const test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width <= maxWidth) { line = test; continue; }
+      if (line) lines.push(line);
+      if (ctx.measureText(w).width > maxWidth) {
+        let cur = "";
+        for (const ch of w) {
+          if (cur && ctx.measureText(cur + ch).width > maxWidth) { lines.push(cur); cur = ch; }
+          else cur += ch;
+        }
+        line = cur;
+      } else line = w;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+  function drawQR(ctx, x, y, size, code, color) {
+    const sp = code.indexOf(":");
+    const n = parseInt(code.slice(0, sp), 10);
+    const bin = atob(code.slice(sp + 1));
+    const cell = size / n;
+    const bitAt = (idx) => (bin.charCodeAt(idx >> 3) >> (7 - (idx & 7))) & 1;
+    ctx.fillStyle = color;
+    for (let r = 0; r < n; r++) {
+      let c = 0;
+      while (c < n) {
+        if (!bitAt(r * n + c)) { c++; continue; }
+        let c2 = c + 1;
+        while (c2 < n && bitAt(r * n + c2)) c2++;
+        ctx.fillRect(x + c * cell, y + r * cell, (c2 - c) * cell + 0.35, cell + 0.35);
+        c = c2;
+      }
+    }
+  }
+
+  function renderShareCard() {
+    const CARD_W = 1080, CARD_H = 1350;
+    const canvas = document.createElement("canvas");
+    canvas.width = CARD_W; canvas.height = CARD_H;
+    const ctx = canvas.getContext("2d");
+    const t = THEMES[currentTheme];
+    const f = currentFortune || computeFortune(currentTheme, today);
+    const owner = (currentOwner || "").trim().slice(0, 12);
+    const accent = t.accent, accentDeep = t.accentDeep, gold = t.gold;
+    const ink = "#241914", soft = "#63534a";
+    const SANS = '"Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
+    const SERIF = 'Hahmlet, "Nanum Myeongjo", serif';
+    const BRUSH = '"Nanum Brush Script", Hahmlet, serif';
+    const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
+
+    // 배경
+    ctx.fillStyle = "#f6f1e7"; ctx.fillRect(0, 0, CARD_W, CARD_H);
+    const glow = (cx, cy, r, rgb, a) => {
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, CARD_W, CARD_H);
+    };
+    glow(540, 360, 620, hexToRgb(accent).join(","), 0.10);
+    glow(140, 140, 520, "198,154,63", 0.20);
+    glow(950, 1230, 560, "166,38,38", 0.10);
+
+    // 테두리
+    ctx.strokeStyle = gold; ctx.lineWidth = 8; rr(ctx, 34, 34, CARD_W - 68, CARD_H - 68, 46); ctx.stroke();
+    ctx.save(); ctx.globalAlpha = 0.85; ctx.strokeStyle = accent; ctx.lineWidth = 3.5;
+    rr(ctx, 62, 62, CARD_W - 124, CARD_H - 124, 30); ctx.stroke(); ctx.restore();
+
+    // 모서리 장식
+    ctx.strokeStyle = gold; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const corners = [[92, 92, 1, 1], [CARD_W - 92, 92, -1, 1], [92, CARD_H - 92, 1, -1], [CARD_W - 92, CARD_H - 92, -1, -1]];
+    for (const [bx, by, sx, sy] of corners) {
+      ctx.beginPath(); ctx.moveTo(bx + 30 * sx, by); ctx.lineTo(bx, by); ctx.lineTo(bx, by + 30 * sy); ctx.stroke();
+    }
+
+    ctx.textBaseline = "middle";
+
+    // 상단 행: 날짜 · 연도 배지
+    ctx.textAlign = "left"; ctx.fillStyle = soft; ctx.font = `600 34px ${SANS}`;
+    ctx.fillText(`${today.disp} ${WEEK[today.weekday]}`, 106, 132);
+
+    const chipText = YEAR_MODE ? "2027 정미년" : "오늘의 부적";
+    ctx.font = `700 32px ${SERIF}`;
+    const chipW = ctx.measureText(chipText).width + 46;
+    const chipX = CARD_W - 106 - chipW, chipY = 105, chipH = 54;
+    ctx.fillStyle = "#fff7e2"; rr(ctx, chipX, chipY, chipW, chipH, 27); ctx.fill();
+    ctx.strokeStyle = gold; ctx.lineWidth = 2.5; rr(ctx, chipX, chipY, chipW, chipH, 27); ctx.stroke();
+    ctx.fillStyle = accentDeep; ctx.textAlign = "center";
+    ctx.fillText(chipText, chipX + chipW / 2, 133);
+
+    // 주인공
+    ctx.fillStyle = accentDeep; ctx.font = `700 34px ${SANS}`; ctx.textAlign = "center";
+    ctx.fillText(owner ? `${owner}님의 부적` : "행운의 주인공", CARD_W / 2, 190);
+
+    // 낙관 (우상단, 살짝 기울임)
+    ctx.save();
+    ctx.translate(930, 300); ctx.rotate((-6 * Math.PI) / 180);
+    ctx.fillStyle = t.sealColor || "#b62828";
+    rr(ctx, -60, -60, 120, 120, 22); ctx.fill();
+    ctx.fillStyle = "#fff8e6"; ctx.font = `700 72px ${SERIF}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(t.seal, 0, 3);
+    ctx.restore();
+
+    // 부적 글자
+    ctx.fillStyle = accent; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `400 196px ${BRUSH}`;
+    ctx.fillText(t.symbol, CARD_W / 2, 378);
+
+    // 부적 이름
+    ctx.fillStyle = ink; ctx.font = `700 54px ${SERIF}`;
+    ctx.fillText(t.name, CARD_W / 2, 522);
+
+    // 구분선
+    const dg = ctx.createLinearGradient(CARD_W / 2 - 280, 0, CARD_W / 2 + 280, 0);
+    dg.addColorStop(0, "rgba(198,154,63,0)"); dg.addColorStop(0.5, gold); dg.addColorStop(1, "rgba(198,154,63,0)");
+    ctx.strokeStyle = dg; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(CARD_W / 2 - 280, 580); ctx.lineTo(CARD_W / 2 + 280, 580); ctx.stroke();
+
+    // 오늘의 덕담 (최대 3줄, 넘치면 글자 축소)
+    const fortuneCenterY = 702;
+    let fSize = 48;
+    ctx.font = `600 ${fSize}px ${SERIF}`;
+    let lines = wrapText(ctx, f.msg, 808);
+    while (lines.length > 3 && fSize > 34) {
+      fSize -= 2;
+      ctx.font = `600 ${fSize}px ${SERIF}`;
+      lines = wrapText(ctx, f.msg, 808);
+    }
+    const lineH = Math.round(fSize * 1.5);
+    const startY = fortuneCenterY - ((lines.length - 1) * lineH) / 2;
+    ctx.fillStyle = ink; ctx.textAlign = "center";
+    lines.forEach((ln, i) => ctx.fillText(ln, CARD_W / 2, startY + i * lineH));
+
+    // 오늘의 기운
+    const energyY = 852;
+    ctx.font = `700 42px ${SANS}`;
+    const starsW = ctx.measureText(f.stars).width;
+    const lbl = `오늘의 기운 ${f.score}%`;
+    ctx.font = `600 38px ${SANS}`;
+    const lblW = ctx.measureText(lbl).width;
+    const gap = 18;
+    let ex = (CARD_W - (starsW + gap + lblW)) / 2;
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.font = `700 42px ${SANS}`; ctx.fillStyle = accent;
+    ctx.fillText(f.stars, ex, energyY);
+    ctx.font = `600 38px ${SANS}`; ctx.fillStyle = soft;
+    ctx.fillText(lbl, ex + starsW + gap, energyY + 1);
+
+    // 행운 3칸
+    const meta = [["행운 숫자", String(f.num)], ["행운 컬러", f.color], ["골든 타임", f.time]];
+    const bx0 = 104, bw = 276, bgap = 22, bh = 112, by = 888;
+    meta.forEach(([label, val], i) => {
+      const x = bx0 + i * (bw + bgap);
+      ctx.fillStyle = "#fffdf8"; rr(ctx, x, by, bw, bh, 22); ctx.fill();
+      ctx.strokeStyle = "#e3d7c3"; ctx.lineWidth = 2.5; rr(ctx, x, by, bw, bh, 22); ctx.stroke();
+      ctx.textAlign = "center"; ctx.fillStyle = soft; ctx.font = `600 27px ${SANS}`;
+      ctx.fillText(label, x + bw / 2, by + 36);
+      let fs = 40;
+      ctx.font = `700 ${fs}px ${SANS}`;
+      while (ctx.measureText(val).width > bw - 30 && fs > 26) { fs -= 2; ctx.font = `700 ${fs}px ${SANS}`; }
+      ctx.fillStyle = ink; ctx.fillText(val, x + bw / 2, by + 78);
+    });
+
+    // 백업 QR 카드
+    const qx = 104, qy = 1026, qsz = 240, qpad = 18;
+    ctx.fillStyle = "#ffffff"; rr(ctx, qx, qy, qsz, qsz, 20); ctx.fill();
+    ctx.strokeStyle = "#e3d7c3"; ctx.lineWidth = 2; rr(ctx, qx, qy, qsz, qsz, 20); ctx.stroke();
+    drawQR(ctx, qx + qpad, qy + qpad, qsz - qpad * 2, QR_CODES[currentTheme][YEAR_MODE ? "year" : "basic"], ink);
+
+    // QR 안내 + 작은 브랜드 표기
+    const tx = 378;
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillStyle = ink; ctx.font = `700 36px ${SANS}`;
+    ctx.fillText("톡이 안 될 땐 QR로", tx, 1082);
+    ctx.fillStyle = soft; ctx.font = `400 27px ${SANS}`;
+    ctx.fillText("카메라로 찍으면 같은 부적이 열려요", tx, 1128);
+    ctx.fillStyle = accentDeep; ctx.font = `700 40px ${SERIF}`;
+    ctx.fillText("하two가게", tx, 1190);
+    const brandW = ctx.measureText("하two가게").width;
+    ctx.fillStyle = soft; ctx.font = `500 28px ${SANS}`;
+    ctx.fillText("· 오늘의 부적", tx + brandW + 12, 1192);
+    ctx.fillStyle = soft; ctx.font = `400 25px ${SANS}`;
+    ctx.fillText("오늘의 운세는 매일 자정에 새로 바뀌어요", tx, 1240);
+
+    return canvas;
+  }
+
+  let shareBusy = false;
+  async function saveOrShareCard() {
+    if (shareBusy) return;
+    shareBusy = true;
+    shareBtn.disabled = true;
+    try {
+      await fontsReady;
+      const canvas = renderShareCard();
+      const blob = await new Promise((res, rej) => canvas.toBlob((b) => b ? res(b) : rej(new Error("toBlob failed")), "image/png"));
+      const fileName = `today-charm-${currentTheme}-${today.key}.png`;
+      const file = new File([blob], fileName, { type: "image/png" });
+      if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: "오늘의 부적", text: `${THEMES[currentTheme].name} · ${today.disp}` });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = fileName;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast("오늘의 부적 카드 이미지를 저장했어요!");
+    } catch (e) {
+      showToast("카드를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+    } finally {
+      shareBusy = false;
+      shareBtn.disabled = false;
+    }
+  }
+
+  /* ---------- 이벤트 ---------- */
   document.querySelectorAll(".tab").forEach((btn) => {
     btn.addEventListener("click", () => applyTheme(btn.dataset.theme, true));
   });
@@ -708,15 +1302,17 @@
     }
   });
   document.getElementById("saveOwnerBtn").addEventListener("click", () => {
-    const val = ownerInput.value.trim();
+    const val = ownerInput.value.trim().slice(0, 12);
     try { localStorage.setItem("charm_owner", val); } catch (e) {}
     updateOwnerUI(val);
     talisman.classList.remove("pop");
     void talisman.offsetWidth;
     talisman.classList.add("pop");
   });
+  shareBtn.addEventListener("click", saveOrShareCard);
 
   applyTheme(initialTheme, false);
+  scheduleMidnight();
 </script>
 </body>
 </html>
