@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF6EE">
+<title>우리 아이 안심 인식표</title>
+<meta name="description" content="스마트폰을 대면 열리는 반려동물 안심 프로필 — 보호자에게 바로 전화, 발견 위치 문자, 알레르기·특이사항 확인">
+<meta property="og:title" content="우리 아이 안심 인식표">
+<meta property="og:description" content="혹시 저를 보셨나요? 보호자에게 바로 연락해 주세요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    --cream:#FBF6EE;
+    --paper:#FFFDF9;
+    --ink:#2B2320;
+    --sub:#7C6D63;
+    --line:#EFE3D4;
+    --brand:#E2603A;
+    --brand-deep:#C94B25;
+    --brand-soft:#FFE7D6;
+    --green:#2E7D5B;
+    --green-soft:#E6F4EC;
+    --amber:#FFF5E6;
+    --amber-line:#F4D6AE;
+    --amber-ink:#8A5320;
+    --shadow:0 14px 34px rgba(86,52,28,.10);
+    --radius:24px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(120% 55% at 50% -12%, #FFE3CC 0%, rgba(255,227,204,0) 62%),
+      radial-gradient(80% 40% at 100% 105%, rgba(226,96,58,.07) 0%, rgba(226,96,58,0) 60%),
+      var(--cream);
+    color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR",sans-serif;
+    letter-spacing:-.02em;
+    word-break:keep-all;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:420px;margin:0 auto;padding:16px 16px calc(22px + env(safe-area-inset-bottom))}
+
+  /* ── top bar ── */
+  .topbar{display:flex;align-items:center;justify-content:space-between;height:34px;margin-bottom:12px;padding:0 2px}
+  .brand{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;color:#8A6A55;letter-spacing:-.01em}
+  .brand svg{width:19px;height:19px;color:var(--brand)}
+  .nfc-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:12px;font-weight:700}
+  .nfc-pill i{width:6px;height:6px;border-radius:50%;background:#3BA377;box-shadow:0 0 0 3px rgba(59,163,119,.18)}
+
+  /* ── profile hero ── */
+  .hero{
+    position:relative;background:var(--paper);border:1px solid rgba(239,227,212,.9);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 18px 18px;text-align:center;overflow:hidden;
+  }
+  .hero::before{
+    content:"";position:absolute;inset:-40% -20% auto;height:70%;
+    background:radial-gradient(60% 100% at 50% 0%, rgba(255,206,166,.55), rgba(255,206,166,0) 70%);pointer-events:none;
+  }
+  .hero > *{position:relative}
+  .avatar{
+    width:88px;height:88px;margin:0 auto 10px;border-radius:50%;
+    background:linear-gradient(145deg,#FFD2AB,#FFB181);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 0 5px #FFF6EC,0 0 0 6px #F7DDC4,0 10px 22px rgba(201,75,37,.18);
+  }
+  .avatar svg{width:44px;height:44px;color:#fff}
+  .name{font-size:31px;font-weight:800;letter-spacing:-.04em;line-height:1.12;margin:0}
+  .name .hello{font-weight:600;color:var(--sub);font-size:16px;letter-spacing:-.02em;display:block;margin-bottom:3px}
+  .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:9px}
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;background:#F8EFE3;color:#7B5B43;font-size:13px;font-weight:600;line-height:1.2}
+  .chip.area{background:#F1F5EF;color:#4F6B55}
+  .bubble{
+    margin:14px 4px 0;padding:12px 14px;border-radius:16px 16px 16px 5px;background:#FFF3E7;border:1px solid #FBE0C8;
+    font-size:14px;line-height:1.55;color:#6E4A31;font-weight:600;text-align:left;
+  }
+  .bubble b{color:var(--brand-deep);font-weight:800}
+  .sample-tag{
+    display:inline-block;margin-top:10px;font-size:11.5px;font-weight:700;color:#9A8170;
+    background:#F6EEE3;border-radius:999px;padding:4px 10px;
+  }
+
+  /* ── note card ── */
+  .note{
+    display:flex;gap:11px;align-items:flex-start;margin-top:12px;padding:14px 15px;
+    background:var(--amber);border:1.5px solid var(--amber-line);border-radius:20px;
+  }
+  .note .ic{
+    flex:none;width:34px;height:34px;border-radius:12px;background:#FFE2BE;color:#B5671F;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .note .ic svg{width:18px;height:18px}
+  .note h2{margin:0 0 5px;font-size:12.5px;font-weight:800;color:var(--amber-ink);letter-spacing:.02em}
+  .note ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:5px 7px}
+  .note li{
+    display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:700;color:#5C3A1C;line-height:1.35;
+    background:rgba(255,255,255,.66);border-radius:9px;padding:4px 8px;
+  }
+  .note li::before{content:"";width:5px;height:5px;border-radius:50%;background:#E08B33;flex:none}
+
+  /* ── actions ── */
+  .actions{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+    min-height:58px;padding:0 18px;border-radius:19px;border:0;cursor:pointer;
+    font-family:inherit;font-size:17.5px;font-weight:800;letter-spacing:-.02em;text-decoration:none;
+    transition:transform .1s ease,filter .15s ease,box-shadow .15s ease;
+  }
+  .btn:active{transform:scale(.977)}
+  .btn svg{width:21px;height:21px;flex:none}
+  .btn-call{
+    background:linear-gradient(180deg,#EF7247 0%,var(--brand) 55%,var(--brand-deep) 100%);
+    color:#fff;box-shadow:0 12px 24px rgba(201,75,37,.30),inset 0 1px 0 rgba(255,255,255,.28);
+  }
+  .btn-row{display:flex;gap:10px}
+  .btn-sms{
+    flex:1.15;min-height:52px;font-size:15.5px;background:var(--paper);color:#5B4638;
+    border:1.5px solid #E6D5C0;box-shadow:0 4px 12px rgba(86,52,28,.05);
+  }
+  .btn-insta{
+    flex:1;min-height:52px;padding:0 10px;font-size:14.5px;font-weight:800;color:#fff;flex-direction:column;gap:1px;
+    background:linear-gradient(135deg,#F58529 0%,#E1306C 55%,#8134AF 100%);
+    box-shadow:0 8px 18px rgba(225,48,108,.26);
+  }
+  .btn-insta small{font-size:11.5px;font-weight:600;opacity:.92;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+  .btn-insta .ig-top{display:flex;align-items:center;gap:5px;font-size:14.5px}
+  .btn-insta .ig-top svg{width:17px;height:17px}
+
+  /* ── phone row ── */
+  .phone-row{
+    margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:11px 12px 11px 15px;
+  }
+  .phone-row .lbl{font-size:11.5px;font-weight:700;color:#A08C7C;display:block;margin-bottom:1px}
+  .phone-row .num{font-size:16.5px;font-weight:800;color:var(--ink);letter-spacing:.01em}
+  .copy-btn{
+    flex:none;display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 13px;border-radius:12px;
+    border:1.5px solid #EBD9C4;background:#FFF8F0;color:#8A5A3B;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;
+  }
+  .copy-btn:active{transform:scale(.96)}
+  .copy-btn svg{width:15px;height:15px}
+
+  .foot{margin-top:14px;text-align:center;font-size:11.5px;line-height:1.6;color:#A39284}
+  .foot b{color:#8B7564;font-weight:700}
+
+  /* ── setup mode ── */
+  .setup-head{margin:0 2px 9px}
+  .setup-head h1{margin:0 0 3px;font-size:21px;font-weight:800;letter-spacing:-.04em}
+  .setup-head p{margin:0;font-size:12.5px;line-height:1.5;color:var(--sub)}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:12px 12px;margin-bottom:10px}
+  .field{margin-bottom:8px}
+  .field:last-child{margin-bottom:0}
+  .field label{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:#74604F;margin:0 2px 3px}
+  .field label small{font-weight:600;color:#AE9B8B;font-size:11px}
+  .field input{
+    width:100%;height:44px;padding:0 11px;border-radius:12px;border:1.5px solid #EBDCC9;background:#FFFCF7;
+    font-family:inherit;font-size:15px;font-weight:600;color:var(--ink);outline:none;letter-spacing:-.01em;
+  }
+  .field input::placeholder{color:#C2B2A3;font-weight:500}
+  .field input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(226,96,58,.12)}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+  .out-card{background:linear-gradient(180deg,#FFF8EF,#FFFDF9);border:1.5px solid #F2DDC6;border-radius:20px;padding:12px 12px 11px;box-shadow:var(--shadow);margin-bottom:10px}
+  .out-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .out-title strong{font-size:13px;color:#7A5B43;letter-spacing:-.01em}
+  .len-badge{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--green-soft);color:var(--green);white-space:nowrap;flex:none}
+  .len-badge.warn{background:#FFF0D8;color:#A25E12}
+  .len-badge.over{background:#FFE4DE;color:#B23B24}
+  .url-box{
+    width:100%;min-height:86px;height:86px;resize:none;border-radius:14px;overflow:hidden;border:1.5px solid #EAD9C4;background:#fff;
+    padding:9px 10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.45;color:#4B3A2E;
+    word-break:break-all;outline:none;
+  }
+  .out-actions{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-top:8px}
+  .btn-copy-url{
+    min-height:50px;border-radius:15px;background:linear-gradient(180deg,#EF7247,var(--brand-deep));color:#fff;font-size:16px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;gap:7px;border:0;font-family:inherit;cursor:pointer;box-shadow:0 8px 18px rgba(201,75,37,.25);
+  }
+  .btn-preview{
+    min-height:50px;border-radius:15px;background:#fff;border:1.5px solid #E6D5C0;color:#5B4638;font-size:15px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;
+  }
+  .hint{margin:7px 2px 0;font-size:11px;line-height:1.5;color:#A39284}
+  .steps{counter-reset:st;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;color:#6A5748;font-weight:600}
+  .steps li > span{flex:1;min-width:0}
+  .steps li::before{
+    counter-increment:st;content:counter(st);flex:none;width:22px;height:22px;border-radius:50%;background:#FFE2CF;color:#B24C26;
+    font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .back-link{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:#9A7A61;text-decoration:none;background:#F8EDE0;padding:6px 11px;border-radius:999px}
+
+  /* ── short url (p/{id} · NTAG213) ── */
+  .out-card.primary{border-color:#F3CFAE;background:linear-gradient(180deg,#FFF3E4,#FFFDF9)}
+  .url-box.short{height:52px;min-height:52px;font-size:12.5px;padding:13px 11px;resize:none;white-space:nowrap;overflow-x:auto;overflow-y:hidden}
+  .url-box.json{height:150px;font-size:10.5px;line-height:1.45}
+  .copy-mini{flex:none;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border-radius:9px;border:1.5px solid #EBD9C4;background:#FFF8F0;color:#8A5A3B;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
+  .copy-mini:active{transform:scale(.96)}
+  details.reg{margin-top:10px;border-top:1px dashed #EAD6BF;padding-top:9px}
+  details.reg summary{cursor:pointer;font-size:12.5px;font-weight:800;color:#8A5A3B;list-style:none;padding:2px 0}
+  details.reg summary::-webkit-details-marker{display:none}
+  details.reg summary::before{content:"＋ "}
+  details.reg[open] summary::before{content:"－ "}
+  .reg-head{display:flex;align-items:center;justify-content:space-between;margin:9px 2px 4px}
+  .reg-head strong{font-size:12px;color:#7A5B43}
+  .alt-line{margin:7px 2px 0;font-size:11px;line-height:1.55;color:#9A8170;word-break:break-all}
+  .alt-line code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;background:#F8EFE3;padding:1px 4px;border-radius:4px;color:#6E4A31}
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:#2B2320;color:#FFF7EE;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:999px;
+    box-shadow:0 12px 26px rgba(0,0,0,.22);transition:opacity .18s ease,transform .18s ease;z-index:50;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<template id="tpl-profile">
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="6.2" cy="10.1" rx="2.1" ry="2.8"/><ellipse cx="10.3" cy="6.4" rx="2.1" ry="2.9"/><ellipse cx="15.2" cy="6.6" rx="2.1" ry="2.9"/><ellipse cx="18.6" cy="10.6" rx="2" ry="2.7"/><path d="M12.2 11.2c-2.7 0-5.5 2.9-5.5 5.3 0 1.7 1.3 2.7 2.9 2.7 1 0 1.9-.5 2.6-.5s1.6.5 2.6.5c1.6 0 2.9-1 2.9-2.7 0-2.4-2.8-5.3-5.5-5.3z"/></svg>
+      우리 아이 안심 인식표
+    </div>
+    <span class="nfc-pill"><i></i>NFC로 열림</span>
+  </header>
+
+  <section class="hero">
+    <div class="avatar" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="6.2" cy="10.1" rx="2.1" ry="2.8"/><ellipse cx="10.3" cy="6.4" rx="2.1" ry="2.9"/><ellipse cx="15.2" cy="6.6" rx="2.1" ry="2.9"/><ellipse cx="18.6" cy="10.6" rx="2" ry="2.7"/><path d="M12.2 11.2c-2.7 0-5.5 2.9-5.5 5.3 0 1.7 1.3 2.7 2.9 2.7 1 0 1.9-.5 2.6-.5s1.6.5 2.6.5c1.6 0 2.9-1 2.9-2.7 0-2.4-2.8-5.3-5.5-5.3z"/></svg>
+    </div>
+    <h1 class="name"><span class="hello">안녕하세요,</span><span id="p-name">몽이</span> <span style="font-size:22px">이에요</span></h1>
+    <div class="chips" id="p-chips"></div>
+    <div class="bubble" id="p-bubble">
+      혹시 저를 보셨나요? 🐾<br>
+      <b>보호자에게 연락 주시면</b> 정말 감사하겠습니다.
+    </div>
+    <span class="sample-tag hidden" id="p-sample">샘플 미리보기 · 실제 주문 시 이 이름과 정보로 바뀌어요</span>
+  </section>
+
+  <section class="note hidden" id="p-note">
+    <div class="ic" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 2.8 19.2h18.4L12 3.2z"/><path d="M12 9.6v4.3"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></svg>
+    </div>
+    <div>
+      <h2>꼭 지켜주세요 · 주의사항</h2>
+      <ul id="p-note-list"></ul>
+    </div>
+  </section>
+
+  <section class="actions">
+    <a class="btn btn-call" id="p-call" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 3.8c.6-.3 1.3-.1 1.7.4l1.9 2.7c.4.5.4 1.2 0 1.7L9 10c.9 1.8 2.3 3.2 4.1 4.1l1.4-1.2c.5-.4 1.2-.4 1.7 0l2.7 1.9c.5.4.7 1.1.4 1.7l-.9 1.8c-.3.6-1 1-1.7.9-6.1-.8-10.8-5.5-11.6-11.6-.1-.7.3-1.4.9-1.7l.6-1.1z"/></svg>
+      <span>보호자에게 바로 전화하기</span>
+    </a>
+    <div class="btn-row">
+      <a class="btn btn-sms" id="p-sms" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.2A2.2 2.2 0 0 1 6.2 4h11.6A2.2 2.2 0 0 1 20 6.2v7.6a2.2 2.2 0 0 1-2.2 2.2H10l-4.2 3.4V16H6.2A2.2 2.2 0 0 1 4 13.8V6.2z"/><path d="M8 8.6h8M8 11.6h5"/></svg>
+        <span>문자로 위치 보내기</span>
+      </a>
+      <a class="btn btn-insta hidden" id="p-insta" href="#" target="_blank" rel="noopener">
+        <span class="ig-top">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.2" cy="6.9" r="1" fill="currentColor" stroke="none"/></svg>
+          인스타 놀러 가기
+        </span>
+        <small id="p-insta-id">@mongi_daily</small>
+      </a>
+    </div>
+  </section>
+
+  <section class="phone-row">
+    <div>
+      <span class="lbl">보호자 연락처</span>
+      <span class="num" id="p-phone">010-1234-5678</span>
+    </div>
+    <button class="copy-btn" id="p-copy" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.7a2.2 2.2 0 0 0-2.2-2.2H6.7a2.2 2.2 0 0 0-2.2 2.2v6.6a2.2 2.2 0 0 0 2.2 2.2h1.8"/></svg>
+      번호 복사
+    </button>
+  </section>
+
+  <p class="foot"><b>하two가게</b> · 서버 없이 안전하게 열리는 안심 프로필<br>보호자가 직접 설정한 정보만 담겨 있어요</p>
+</template>
+
+<template id="tpl-setup">
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="6.2" cy="10.1" rx="2.1" ry="2.8"/><ellipse cx="10.3" cy="6.4" rx="2.1" ry="2.9"/><ellipse cx="15.2" cy="6.6" rx="2.1" ry="2.9"/><ellipse cx="18.6" cy="10.6" rx="2" ry="2.7"/><path d="M12.2 11.2c-2.7 0-5.5 2.9-5.5 5.3 0 1.7 1.3 2.7 2.9 2.7 1 0 1.9-.5 2.6-.5s1.6.5 2.6.5c1.6 0 2.9-1 2.9-2.7 0-2.4-2.8-5.3-5.5-5.3z"/></svg>
+      설정용 링크 생성기
+    </div>
+    <span class="nfc-pill"><i></i>주문 세팅용</span>
+  </header>
+
+  <div class="setup-head">
+    <h1>우리 아이 정보만 입력하세요</h1>
+    <p>이름·번호를 넣으면 <b>마플 NFC 칩에 넣을 초단축 주소</b>와 예전 방식의 <b>긴 주소</b>가 함께 만들어져요. 주문 1건당 30초면 끝나요.</p>
+  </div>
+
+  <section class="card" aria-label="반려동물 정보 입력">
+    <div class="two-col">
+      <div class="field">
+        <label for="s-name">반려동물 이름 <small>필수</small></label>
+        <input id="s-name" type="text" placeholder="예: 몽이" autocomplete="off" maxlength="12">
+      </div>
+      <div class="field">
+        <label for="s-breed">견종 / 품종 <small>선택</small></label>
+        <input id="s-breed" type="text" placeholder="예: 말티즈" autocomplete="off" maxlength="16">
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="field">
+        <label for="s-phone">보호자 번호 <small>필수</small></label>
+        <input id="s-phone" type="tel" inputmode="numeric" placeholder="010-1234-5678" autocomplete="off" maxlength="16">
+      </div>
+      <div class="field">
+        <label for="s-insta">인스타 아이디 <small>선택</small></label>
+        <input id="s-insta" type="text" placeholder="@mongi_daily" autocomplete="off" maxlength="30">
+      </div>
+    </div>
+    <div class="field">
+      <label for="s-note">알레르기 · 성격 · 특이사항 <small>· 로 구분 · 최대 6개</small></label>
+      <input id="s-note" type="text" placeholder="낯가림 있음 · 닭고기 알레르기" autocomplete="off" maxlength="80">
+    </div>
+    <div class="field">
+      <label for="s-area">지역 <small>선택</small></label>
+      <input id="s-area" type="text" placeholder="안산시 단원구" autocomplete="off" maxlength="20">
+    </div>
+    <div class="field">
+      <label for="s-id">인식표 번호 <small>초단축 주소용 · 숫자</small></label>
+      <input id="s-id" type="text" inputmode="numeric" placeholder="2" autocomplete="off" maxlength="8">
+    </div>
+    <p class="hint" id="s-id-note">등록된 번호를 불러오는 중…</p>
+  </section>
+
+  <section class="out-card primary">
+    <div class="out-title">
+      <strong>① 초단축 주소 (마플 NFC용 · 권장)</strong>
+      <span class="len-badge" id="s-short-len">0 / 144 바이트</span>
+    </div>
+    <textarea class="url-box short" id="s-short-url" readonly spellcheck="false" aria-label="초단축 주소"></textarea>
+    <div class="out-actions">
+      <button class="btn-copy-url" id="s-short-copy" type="button">초단축 URL 복사</button>
+      <a class="btn-preview" id="s-short-preview" href="#" target="_blank" rel="noopener">미리보기</a>
+    </div>
+    <p class="hint" id="s-short-note"></p>
+    <p class="alt-line" id="s-alt-line"></p>
+    <details class="reg" id="s-reg">
+      <summary>새 번호를 pets.json에 등록할 조각 보기</summary>
+      <div class="reg-head">
+        <strong>pets.json 안에 붙일 조각</strong>
+        <button class="copy-mini" id="s-json-copy" type="button">복사</button>
+      </div>
+      <textarea class="url-box json" id="s-json" readonly spellcheck="false" aria-label="pets.json 조각"></textarea>
+      <div class="reg-head">
+        <strong>pet-id/p/{번호}.html 파일 내용</strong>
+        <button class="copy-mini" id="s-redir-copy" type="button">복사</button>
+      </div>
+      <textarea class="url-box json" id="s-redir" readonly spellcheck="false" aria-label="리다이렉트 파일"></textarea>
+      <p class="hint">이 두 가지를 저장소 <b>pet-id/</b>에 올리면 <b>p/{번호}</b> 주소가 열려요. (등록·푸시는 사장님 대신 제가 해요)</p>
+    </details>
+  </section>
+
+  <section class="out-card">
+    <div class="out-title">
+      <strong>② 긴 주소 (예전 방식 · NTAG215 전용)</strong>
+      <span class="len-badge" id="s-len">0 / 504 바이트</span>
+    </div>
+    <textarea class="url-box" id="s-url" readonly spellcheck="false" aria-label="완성 URL"></textarea>
+    <div class="out-actions">
+      <button class="btn-copy-url" id="s-copy" type="button">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.7a2.2 2.2 0 0 0-2.2-2.2H6.7a2.2 2.2 0 0 0-2.2 2.2v6.6a2.2 2.2 0 0 0 2.2 2.2h1.8"/></svg>
+        긴 URL 복사
+      </button>
+      <a class="btn-preview" id="s-preview" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+        미리보기
+      </a>
+    </div>
+    <p class="hint" id="s-base-note"></p>
+  </section>
+
+  <section class="card">
+    <div class="out-title"><strong>마플 주문에 넣는 순서</strong></div>
+    <ol class="steps">
+      <li><span>위 <b>① 초단축 URL 복사</b> → 마플 <b>NFC 자유형 아크릴 키링</b> 주문서의 <b>NFC URL</b> 칸에 붙여넣기</span></li>
+      <li><span>새 번호라면 <b>pets.json</b> 조각과 <b>p/{번호}.html</b> 파일을 저장소 <b>pet-id/</b>에 등록 (제가 대신 푸시)</span></li>
+      <li><span>마플 발송 후 다른 폰으로 인식표를 <b>톡</b> 대서 프로필이 열리는지 확인 → 끝!</span></li>
+    </ol>
+    <p class="hint">· 마플 NFC 칩(<b>NTAG213 · 144바이트</b>)에는 <b>초단축 주소(60바이트 이하)</b>만 써요. 긴 주소는 NTAG215(504B)에서만 들어가요.<br>· 마플은 <b>제작 시작 후 URL 변경 불가</b>예요. 붙여넣기 전에 한 번 더 확인하세요.<br>· 번호를 바꾸면 <b>p/{번호}</b> 주소도 같이 바뀌니, <b>① 초단축 URL 복사</b>로 항상 새로 복사해 주세요.</p>
+  </section>
+</template>
+
+<template id="tpl-missing">
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="6.2" cy="10.1" rx="2.1" ry="2.8"/><ellipse cx="10.3" cy="6.4" rx="2.1" ry="2.9"/><ellipse cx="15.2" cy="6.6" rx="2.1" ry="2.9"/><ellipse cx="18.6" cy="10.6" rx="2" ry="2.7"/><path d="M12.2 11.2c-2.7 0-5.5 2.9-5.5 5.3 0 1.7 1.3 2.7 2.9 2.7 1 0 1.9-.5 2.6-.5s1.6.5 2.6.5c1.6 0 2.9-1 2.9-2.7 0-2.4-2.8-5.3-5.5-5.3z"/></svg>
+      우리 아이 안심 인식표
+    </div>
+    <span class="nfc-pill" style="background:#FFE4DE;color:#B23B24">번호 미등록</span>
+  </header>
+  <section class="hero">
+    <div class="avatar" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="6.2" cy="10.1" rx="2.1" ry="2.8"/><ellipse cx="10.3" cy="6.4" rx="2.1" ry="2.9"/><ellipse cx="15.2" cy="6.6" rx="2.1" ry="2.9"/><ellipse cx="18.6" cy="10.6" rx="2" ry="2.7"/><path d="M12.2 11.2c-2.7 0-5.5 2.9-5.5 5.3 0 1.7 1.3 2.7 2.9 2.7 1 0 1.9-.5 2.6-.5s1.6.5 2.6.5c1.6 0 2.9-1 2.9-2.7 0-2.4-2.8-5.3-5.5-5.3z"/></svg>
+    </div>
+    <h1 class="name"><span class="hello">앗,</span>인식표를 찾을 수 없어요</h1>
+    <div class="bubble" id="m-msg">등록되지 않은 인식표 번호예요.<br><b>하two가게</b>에 문의해 주세요.</div>
+  </section>
+</template>
+
+<script>
+(function(){
+  "use strict";
+  var FALLBACK_BASE = "https://akf1105-del.github.io/today-charm/pet-id/";
+  var DEFAULT_PETS = {
+    "1": { name:"몽이", breed:"말티즈", phone:"010-1234-5678", insta:"@mongi_daily", note:"낯가림 있음 · 닭고기 알레르기 · 천천히 다가와 주세요", area:"안산시 단원구", sample:true }
+  };
+  var app = document.getElementById("app");
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 1800);
+  }
+  function copyText(text, okMsg){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly","");
+      ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){}
+      document.body.removeChild(ta);
+      toast(ok ? okMsg : "복사가 안 됐어요. 길게 눌러 복사해 주세요.");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext !== false) {
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+    } else { fallback(); }
+  }
+  function digits(s){ return (s || "").replace(/[^0-9+]/g, ""); }
+  function prettyPhone(s){
+    var d = (s || "").replace(/[^0-9]/g, "");
+    if (d.length === 11) return d.slice(0,3) + "-" + d.slice(3,7) + "-" + d.slice(7);
+    if (d.length === 10) return d.slice(0,3) + "-" + d.slice(3,6) + "-" + d.slice(6);
+    return s || "";
+  }
+  function instaHandle(v){
+    v = (v || "").trim();
+    if (!v) return "";
+    var m = v.match(/instagram\.com\/([^\/?#\s]+)/i);
+    if (m) v = m[1];
+    v = v.replace(/^@+/, "").replace(/[\/?#\s]+.*$/, "");
+    return v;
+  }
+  function splitNote(v){
+    return (v || "").split(/[·•,\n\/|]+/).map(function(x){ return x.trim(); }).filter(Boolean).slice(0,6);
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function isHttp(){ return location.protocol === "http:" || location.protocol === "https:"; }
+  function baseDir(){
+    if (isHttp()) return location.origin + location.pathname.replace(/[^\/]*$/, "");
+    return FALLBACK_BASE;
+  }
+  function bytesOf(s){ return new TextEncoder().encode(s).length; }
+
+  /* ═════════ SETUP MODE ═════════ */
+  function renderSetup(params){
+    app.innerHTML = "";
+    app.appendChild(document.getElementById("tpl-setup").content.cloneNode(true));
+
+    var el = {
+      name: document.getElementById("s-name"),
+      breed: document.getElementById("s-breed"),
+      phone: document.getElementById("s-phone"),
+      insta: document.getElementById("s-insta"),
+      note: document.getElementById("s-note"),
+      area: document.getElementById("s-area"),
+      id: document.getElementById("s-id"),
+      idNote: document.getElementById("s-id-note"),
+      shortUrl: document.getElementById("s-short-url"),
+      shortLen: document.getElementById("s-short-len"),
+      shortCopy: document.getElementById("s-short-copy"),
+      shortPreview: document.getElementById("s-short-preview"),
+      shortNote: document.getElementById("s-short-note"),
+      altLine: document.getElementById("s-alt-line"),
+      json: document.getElementById("s-json"),
+      jsonCopy: document.getElementById("s-json-copy"),
+      redir: document.getElementById("s-redir"),
+      redirCopy: document.getElementById("s-redir-copy"),
+      url: document.getElementById("s-url"),
+      len: document.getElementById("s-len"),
+      copy: document.getElementById("s-copy"),
+      preview: document.getElementById("s-preview"),
+      baseNote: document.getElementById("s-base-note")
+    };
+
+    // 프리필: ?setup=1&name=... 로 미리 채울 수 있음
+    el.name.value = params.get("name") || "";
+    el.breed.value = params.get("breed") || "";
+    el.phone.value = params.get("phone") || "";
+    el.insta.value = params.get("insta") || "";
+    el.note.value = params.get("note") || "";
+    el.area.value = params.get("area") || "";
+    el.id.value = params.get("id") || "";
+
+    var base = baseDir();
+    var localBase = isHttp() ? base : location.href.split("?")[0];
+    el.baseNote.textContent = isHttp()
+      ? "현재 페이지 주소(" + base + ")를 기준으로 만들어져요."
+      : "지금은 파일 미리보기라 배포 주소(" + FALLBACK_BASE + ") 기준으로 만들어져요. GitHub Pages에 올리면 실제 주소로 자동 전환되고, 미리보기 버튼은 지금도 바로 열려요.";
+
+    var registered = null;   // { "1": {...}, ... }  (null = 불러오는 중)
+    var idTouched = !!el.id.value;
+
+    function setRegistered(pets){
+      registered = pets || {};
+      var keys = Object.keys(registered);
+      var names = keys.map(function(k){ return k + "번 " + (registered[k].name || "이름 없음"); });
+      var max = 0;
+      keys.forEach(function(k){ var n = parseInt(k, 10); if (!isNaN(n) && n > max) max = n; });
+      el.idNote.textContent = keys.length
+        ? "등록된 번호: " + names.join(", ") + " · 새 번호는 " + (max + 1) + "번을 자동으로 넣어 드려요."
+        : "아직 등록된 번호가 없어요. 1번부터 시작하면 돼요.";
+      if (!idTouched) el.id.value = String(max + 1);
+      build();
+    }
+
+    if (isHttp()) {
+      fetch(base + "pets.json", {cache:"no-store"})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){ setRegistered(j && j.pets ? j.pets : {}); })
+        .catch(function(){ setRegistered({}); });
+    } else {
+      setRegistered(DEFAULT_PETS);
+    }
+
+    function build(){
+      var name = el.name.value.trim();
+      var breed = el.breed.value.trim();
+      var phoneRaw = el.phone.value.trim();
+      var phone = prettyPhone(phoneRaw);
+      var ih = instaHandle(el.insta.value);
+      var note = el.note.value.trim();
+      var area = el.area.value.trim();
+
+      var idClean = el.id.value.trim().replace(/[^0-9A-Za-z_-]/g, "").slice(0, 8);
+      if (idClean !== el.id.value) el.id.value = idClean;
+
+      var q = [];
+      if (name) q.push("name=" + encodeURIComponent(name));
+      if (breed) q.push("breed=" + encodeURIComponent(breed));
+      if (phone) q.push("phone=" + encodeURIComponent(phone));
+      if (ih) q.push("insta=" + encodeURIComponent("@" + ih));
+      if (note) q.push("note=" + encodeURIComponent(note));
+      if (area) q.push("area=" + encodeURIComponent(area));
+
+      var qs = q.join("&");
+      var longUrl = q.length ? base + "?" + qs : "";
+      el.url.value = longUrl || "이름과 번호를 입력하면 여기에 완성 URL이 나타나요.";
+      el.url.style.height = "auto";
+      el.url.style.height = Math.min(Math.max(el.url.scrollHeight + 6, 86), 300) + "px";
+
+      /* ── ① 초단축 주소 ── */
+      var shortUrl = idClean ? base + "p/" + idClean : "";
+      var altUrl = idClean ? base + "?id=" + idClean : "";
+      el.shortUrl.value = shortUrl || "인식표 번호를 입력하면 초단축 주소가 나타나요.";
+      el.shortUrl.scrollLeft = 0;
+
+      if (!shortUrl) {
+        el.shortLen.className = "len-badge";
+        el.shortLen.textContent = "번호를 입력해 주세요";
+        el.shortLen.title = "";
+      } else {
+        var sb = bytesOf(shortUrl);
+        var scls = "", slabel = sb + " / 144 바이트";
+        if (sb <= 60) { scls = ""; slabel = sb + "B · NTAG213 OK"; }
+        else if (sb <= 130) { scls = "warn"; slabel = sb + "B · NTAG213 가능·길어요"; }
+        else { scls = "over"; slabel = sb + "B · NTAG213 초과"; }
+        el.shortLen.className = "len-badge " + scls;
+        el.shortLen.textContent = slabel;
+        el.shortLen.title = "URL " + sb + "바이트 · NDEF 기록 약 " + Math.max(sb - 3, 0) + "바이트";
+      }
+
+      var exists = !!(idClean && registered && registered[idClean]);
+      if (!shortUrl) {
+        el.shortNote.textContent = "";
+      } else if (registered === null) {
+        el.shortNote.textContent = "등록된 번호를 확인하고 있어요…";
+      } else if (exists) {
+        el.shortNote.textContent = "✓ " + idClean + "번(" + (registered[idClean].name || "") + ")은 이미 pets.json에 등록돼 있어요. 이 주소를 그대로 칩에 넣어도 돼요.";
+      } else {
+        el.shortNote.textContent = "번호 " + idClean + "번은 아직 pets.json에 없어요. 아래 '등록할 조각'을 pet-id/에 올리면 p/" + idClean + " 주소가 열려요.";
+      }
+
+      el.altLine.innerHTML = idClean
+        ? "같은 초단축의 다른 표현: <code>" + esc(altUrl) + "</code> (" + bytesOf(altUrl) + "B) — p/" + esc(idClean) + " 파일 없이도 <b>?id=" + esc(idClean) + "</b> 만으로 열려요."
+        : "";
+
+      /* ── 등록 조각 (pets.json + p/{id}.html) ── */
+      var petObj = {
+        name: name,
+        breed: breed,
+        phone: phone,
+        insta: ih ? "@" + ih : "",
+        note: note,
+        area: area
+      };
+      if (idClean) {
+        el.json.value = '"' + idClean + '": ' + JSON.stringify(petObj, null, 2).split("\n").join("\n  ");
+        el.redir.value = '<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="robots" content="noindex">\n<meta http-equiv="refresh" content="0; url=../?id=' + idClean + '">\n<script>location.replace("../?id=' + idClean + '");<\/script>\n<title>안심 인식표</title>\n</head>\n<body><p>잠시만 기다려 주세요… <a href="../?id=' + idClean + '">프로필 열기</a></p></body>\n</html>';
+      } else {
+        el.json.value = "";
+        el.redir.value = "";
+      }
+
+      /* ── ② 긴 주소 ── */
+      var bytes = longUrl ? bytesOf(longUrl) : 0;
+      var chars = longUrl.length;
+      var cls = "", label = bytes + " / 504 바이트";
+      if (!longUrl) { cls = ""; label = "정보를 입력해 주세요"; }
+      else if (bytes > 504) { cls = "over"; label = bytes + " / 504 바이트 · NTAG215 초과"; }
+      else if (bytes > 140) { cls = "warn"; label = bytes + " / 504 바이트 · NTAG215 필요"; }
+      else if (bytes > 130) { cls = "warn"; label = bytes + " / 504 바이트 · NTAG213은 아슬"; }
+      else { cls = ""; label = bytes + " / 504 바이트 · NTAG213 OK"; }
+      el.len.className = "len-badge " + cls;
+      el.len.textContent = label;
+      el.len.title = longUrl ? ("문자 " + chars + "자 · UTF-8 " + bytes + "바이트") : "";
+
+      var previewLong = q.length ? localBase + "?" + qs : "#";
+      el.preview.href = previewLong;
+      el.shortPreview.href = (idClean && exists && isHttp()) ? base + "?id=" + idClean : previewLong;
+    }
+
+    [el.name, el.breed, el.phone, el.insta, el.note, el.area].forEach(function(inp){
+      inp.addEventListener("input", build);
+    });
+    el.id.addEventListener("input", function(){ idTouched = true; build(); });
+
+    el.shortCopy.addEventListener("click", function(){
+      if (!el.id.value.trim()) {
+        toast("인식표 번호를 먼저 입력해 주세요.");
+        el.id.focus();
+        return;
+      }
+      copyText(el.shortUrl.value, "초단축 URL 복사 완료! 마플 NFC URL 칸에 붙여넣으세요.");
+    });
+    el.shortPreview.addEventListener("click", function(e){
+      if (el.shortPreview.getAttribute("href") === "#") { e.preventDefault(); toast("이름과 번호를 먼저 입력해 주세요."); }
+    });
+    el.jsonCopy.addEventListener("click", function(){
+      if (!el.json.value) { toast("인식표 번호를 먼저 입력해 주세요."); el.id.focus(); return; }
+      copyText(el.json.value, "pets.json 조각 복사 완료!");
+    });
+    el.redirCopy.addEventListener("click", function(){
+      if (!el.redir.value) { toast("인식표 번호를 먼저 입력해 주세요."); el.id.focus(); return; }
+      copyText(el.redir.value, "p/" + el.id.value.trim() + ".html 파일 내용 복사 완료!");
+    });
+
+    el.copy.addEventListener("click", function(){
+      if (!el.url.value || !el.name.value.trim() || !el.phone.value.trim()) {
+        toast("이름과 보호자 번호를 먼저 입력해 주세요.");
+        (el.name.value.trim() ? el.phone : el.name).focus();
+        return;
+      }
+      copyText(el.url.value, "긴 URL 복사 완료! NTAG215에 붙여넣으세요.");
+    });
+    el.preview.addEventListener("click", function(e){
+      if (el.preview.getAttribute("href") === "#" || !el.name.value.trim()) { e.preventDefault(); toast("이름과 번호를 먼저 입력해 주세요."); }
+    });
+    build();
+  }
+
+  /* ═════════ PROFILE MODE ═════════ */
+  function renderProfileData(src, opts){
+    opts = opts || {};
+    app.innerHTML = "";
+    app.appendChild(document.getElementById("tpl-profile").content.cloneNode(true));
+
+    var raw = {
+      name: String(src.name || "").trim(),
+      breed: String(src.breed || "").trim(),
+      phone: String(src.phone || "").trim(),
+      insta: String(src.insta || "").trim(),
+      note: String(src.note || "").trim(),
+      area: String(src.area || "").trim()
+    };
+    if (!raw.name) raw.name = "우리 아이";
+
+    document.title = raw.name + " · 우리 아이 안심 인식표";
+    document.getElementById("p-name").textContent = raw.name;
+
+    // chips
+    var chips = document.getElementById("p-chips");
+    chips.innerHTML = "";
+    if (raw.breed) {
+      var c1 = document.createElement("span"); c1.className = "chip"; c1.textContent = "🐶 " + raw.breed; chips.appendChild(c1);
+    }
+    if (raw.area) {
+      var c2 = document.createElement("span"); c2.className = "chip area"; c2.textContent = "📍 " + raw.area; chips.appendChild(c2);
+    }
+    if (!chips.children.length) chips.classList.add("hidden");
+
+    // bubble personalize
+    var bubble = document.getElementById("p-bubble");
+    bubble.innerHTML = "";
+    bubble.appendChild(document.createTextNode("혹시 저를 보셨나요? 🐾"));
+    bubble.appendChild(document.createElement("br"));
+    var b = document.createElement("b"); b.textContent = "보호자에게 연락 주시면";
+    bubble.appendChild(b);
+    bubble.appendChild(document.createTextNode(" 정말 감사하겠습니다."));
+
+    if (opts.sample) document.getElementById("p-sample").classList.remove("hidden");
+
+    // note
+    var notes = splitNote(raw.note);
+    var noteSec = document.getElementById("p-note");
+    if (notes.length) {
+      var ul = document.getElementById("p-note-list");
+      notes.forEach(function(n){ var li = document.createElement("li"); li.textContent = n; ul.appendChild(li); });
+      noteSec.classList.remove("hidden");
+    }
+
+    // call
+    var telDigits = digits(raw.phone);
+    var call = document.getElementById("p-call");
+    if (telDigits) { call.href = "tel:" + telDigits; }
+    else { call.classList.add("hidden"); call.setAttribute("aria-disabled","true"); }
+
+    // sms
+    var sms = document.getElementById("p-sms");
+    var phoneNum = digits(raw.phone);
+    function smsHref(locText){
+      var msg = "[" + raw.name + (raw.breed ? " · " + raw.breed : "") + "]를 발견했어요! 보호자님, 연락 부탁드려요. 발견 위치: " + locText;
+      return "sms:" + phoneNum + "?&body=" + encodeURIComponent(msg);
+    }
+    var defaultLoc = "https://maps.google.com/?q=현재위치";
+    sms.href = smsHref(defaultLoc);
+    sms.addEventListener("click", function(e){
+      if (!phoneNum) return;
+      if (!navigator.geolocation) { sms.href = smsHref(defaultLoc); return; }
+      e.preventDefault();
+      var done = false;
+      var go = function(loc){
+        if (done) return; done = true;
+        sms.href = smsHref(loc);
+        window.location.href = sms.href;
+      };
+      var timer = setTimeout(function(){ go(defaultLoc); }, 2200);
+      navigator.geolocation.getCurrentPosition(function(pos){
+        clearTimeout(timer);
+        go("https://maps.google.com/?q=" + pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6));
+      }, function(){ clearTimeout(timer); go(defaultLoc); }, { timeout: 2000, maximumAge: 60000 });
+    });
+
+    // insta
+    var handle = instaHandle(raw.insta);
+    var insta = document.getElementById("p-insta");
+    if (handle) {
+      insta.href = "https://instagram.com/" + encodeURIComponent(handle);
+      document.getElementById("p-insta-id").textContent = "@" + handle;
+      insta.classList.remove("hidden");
+    } else {
+      insta.classList.add("hidden");
+    }
+
+    // phone + copy
+    var pretty = prettyPhone(raw.phone);
+    var phoneEl = document.getElementById("p-phone");
+    var copyBtn = document.getElementById("p-copy");
+    if (pretty) {
+      phoneEl.textContent = pretty;
+      copyBtn.addEventListener("click", function(){ copyText(pretty, "번호가 복사됐어요. 카톡·문자에 붙여넣어 주세요."); });
+    } else {
+      phoneEl.textContent = "번호가 등록되지 않았어요";
+      copyBtn.classList.add("hidden");
+    }
+  }
+
+  function renderProfile(params){
+    var raw = {
+      name: (params.get("name") || "").trim(),
+      breed: (params.get("breed") || "").trim(),
+      phone: (params.get("phone") || "").trim(),
+      insta: (params.get("insta") || "").trim(),
+      note: (params.get("note") || "").trim(),
+      area: (params.get("area") || "").trim()
+    };
+    var empty = !raw.name && !raw.breed && !raw.phone && !raw.insta && !raw.note && !raw.area;
+    if (empty) {
+      renderProfileData(DEFAULT_PETS["1"], {sample:true});
+    } else {
+      renderProfileData(raw, {sample:false});
+    }
+  }
+
+  function renderMissing(id){
+    app.innerHTML = "";
+    app.appendChild(document.getElementById("tpl-missing").content.cloneNode(true));
+    document.title = "인식표를 찾을 수 없어요";
+    var m = document.getElementById("m-msg");
+    m.innerHTML = "";
+    m.appendChild(document.createTextNode("등록되지 않은 인식표 번호예요." + (id ? " (" + id + "번)" : "")));
+    m.appendChild(document.createElement("br"));
+    var bb = document.createElement("b"); bb.textContent = "하two가게"; m.appendChild(bb);
+    m.appendChild(document.createTextNode("에 문의해 주세요."));
+  }
+
+  function renderById(id){
+    var clean = String(id || "").trim().replace(/[^0-9A-Za-z_-]/g, "").slice(0, 8);
+    function found(pet){
+      if (pet) renderProfileData(pet, {sample: !!pet.sample});
+      else renderMissing(clean);
+    }
+    if (!isHttp()) { found(DEFAULT_PETS[clean]); return; }
+    fetch(baseDir() + "pets.json", {cache:"no-store"})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ found(j && j.pets ? j.pets[clean] : null); })
+      .catch(function(){ found(DEFAULT_PETS[clean]); });
+  }
+
+  var params = new URLSearchParams(location.search);
+  var idParam = (params.get("id") || "").trim();
+  if (params.get("setup") === "1" || params.get("setup") === "true") {
+    renderSetup(params);
+  } else if (idParam) {
+    renderById(idParam);
+  } else {
+    renderProfile(params);
+  }
+})();
+</script>
+</body>
+</html>
