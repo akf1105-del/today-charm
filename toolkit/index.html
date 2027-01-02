@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>돈세는구멍 도구함 | 무료 웹툴 3종 한 곳에</title>
+<meta name="description" content="모르면 새는 내 돈, 10초 만에 직접 체크하세요. 임신~24개월 지원금 계산기 · 잠자는 내 돈 6곳 조회 허브 · 부모님 혜택 5가지 체크기 — 돈세는구멍 무료 웹툴 3종을 한 곳에 모았어요.">
+<meta name="theme-color" content="#051712">
+<meta property="og:title" content="돈세는구멍 도구함 | 무료 웹툴 3종">
+<meta property="og:description" content="임신~24개월 지원금 계산기 · 잠자는 내 돈 6곳 조회 허브 · 부모님 혜택 5가지 체크기 — 모르면 새는 내 돈, 10초 만에 직접 체크하세요.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230A4034'/%3E%3Ctext x='50' y='69' font-size='56' text-anchor='middle' fill='%23E2C98F' font-family='sans-serif'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    --bg:#051712;
+    --bg-2:#071E18;
+    --ink:#FBF6E8;
+    --ink-soft:rgba(251,246,232,.72);
+    --ink-mute:rgba(251,246,232,.46);
+    --gold:#E2C98F;
+    --gold-d:#C8A45C;
+    --gold-line:rgba(226,201,143,.28);
+    --em:#0E6B57;
+    --em-t:rgba(20,120,96,.22);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;min-height:100%}
+  html{scroll-behavior:smooth}
+  body{
+    min-height:100dvh;
+    display:flex;align-items:center;justify-content:center;
+    background:
+      radial-gradient(80% 46% at 50% -8%, rgba(226,201,143,.22) 0%, transparent 62%),
+      radial-gradient(70% 44% at 100% 102%, rgba(18,110,88,.30) 0%, transparent 62%),
+      radial-gradient(55% 34% at 0% 70%, rgba(226,201,143,.07) 0%, transparent 60%),
+      linear-gradient(175deg,#071E18 0%,#051712 55%,#04110D 100%);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-variant-numeric:tabular-nums;
+    word-break:keep-all;
+    overflow-wrap:break-word;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+
+  .shell{width:100%;max-width:470px;margin:0 auto;padding:24px 18px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+
+  /* ---------- header ---------- */
+  header{text-align:center;padding:2px 4px 0}
+  .wm{font-size:12.5px;font-weight:900;letter-spacing:.28em;color:var(--gold);text-indent:.28em}
+  .kicker{margin:9px 0 0;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--ink-mute)}
+  header h1{margin:11px 0 0;font-size:26px;line-height:1.3;font-weight:900;letter-spacing:-.035em;color:var(--ink)}
+  header h1 em{font-style:normal;color:var(--gold);background:linear-gradient(transparent 68%, rgba(226,201,143,.24) 68%);padding:0 2px}
+  .rule{display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 0;width:min(220px,72%);color:rgba(226,201,143,.55);font-size:9px}
+  .rule:before,.rule:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(226,201,143,.4),transparent)}
+
+  /* ---------- tools ---------- */
+  .tools{display:flex;flex-direction:column;gap:10px}
+  .tool{
+    position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;
+    text-decoration:none;padding:14px 13px;border-radius:20px;
+    background:linear-gradient(155deg,rgba(255,255,255,.065),rgba(255,255,255,.018));
+    border:1px solid var(--gold-line);
+    box-shadow:0 14px 30px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.06);
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease;
+    overflow:hidden;
+    animation:rise .55s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .tool:nth-child(1){animation-delay:.05s}
+  .tool:nth-child(2){animation-delay:.13s}
+  .tool:nth-child(3){animation-delay:.21s}
+  .tool:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 90% at 100% 0%, rgba(226,201,143,.17), transparent 62%);pointer-events:none}
+  .tool:after{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(226,201,143,.5),transparent);opacity:.7;pointer-events:none}
+  .tool:hover{border-color:rgba(226,201,143,.7);transform:translateY(-2px);box-shadow:0 18px 38px rgba(0,0,0,.38), 0 0 0 1px rgba(226,201,143,.22)}
+  .tool:active{transform:scale(.985)}
+  .tool:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  .t-ico{
+    width:46px;height:46px;border-radius:14px;flex:none;
+    display:inline-flex;align-items:center;justify-content:center;font-size:24px;line-height:1;
+    background:radial-gradient(circle at 30% 25%, rgba(226,201,143,.30), rgba(226,201,143,.05));
+    border:1px solid rgba(226,201,143,.42);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .t-body{min-width:0;position:relative;z-index:1}
+  .t-tag{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--gold);line-height:1.3}
+  .t-tag i{font-style:normal;font-size:9px;font-weight:900;letter-spacing:.08em;color:var(--gold);background:rgba(226,201,143,.14);border:1px solid rgba(226,201,143,.36);border-radius:6px;padding:1px 5px;line-height:1.4}
+  .t-ttl{display:block;margin-top:3px;font-size:17.5px;font-weight:900;letter-spacing:-.025em;color:var(--ink);line-height:1.28}
+  .t-desc{display:block;margin-top:3px;font-size:11.5px;color:var(--ink-soft);line-height:1.48}
+  .t-arrow{
+    position:relative;z-index:1;flex:none;width:30px;height:30px;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid rgba(226,201,143,.42);color:var(--gold);font-size:15px;font-weight:900;
+    transition:all .18s ease;
+  }
+  .tool:hover .t-arrow{background:var(--gold);color:#1B1503;border-color:var(--gold)}
+
+  /* ---------- quick links ---------- */
+  .quick{display:grid;grid-template-columns:1fr;gap:8px;animation:rise .55s cubic-bezier(.2,.7,.2,1) .3s both}
+  .q{
+    display:flex;align-items:center;gap:9px;width:100%;
+    text-decoration:none;font-family:inherit;font-size:13px;font-weight:800;color:var(--ink);
+    background:rgba(255,255,255,.035);border:1px solid rgba(226,201,143,.18);border-radius:14px;
+    padding:10px 13px;cursor:pointer;line-height:1.3;text-align:left;
+    transition:border-color .15s ease,background .15s ease,transform .12s ease;
+  }
+  .q:hover{border-color:rgba(226,201,143,.55);background:rgba(255,255,255,.06)}
+  .q:active{transform:scale(.985)}
+  .q:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .q-ico{width:22px;text-align:center;font-size:14px;flex:none}
+  .q-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .q-a{flex:none;font-size:12px;color:var(--gold);font-weight:900}
+  .q small{font-size:10px;font-weight:600;color:var(--ink-mute);margin-left:4px}
+
+  footer{text-align:center;font-size:10.5px;color:var(--ink-mute);line-height:1.7}
+  footer b{color:var(--gold);font-weight:900;letter-spacing:.14em;font-size:10.5px}
+
+  .toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);background:#FBF6E8;color:#13261F;font-size:12.5px;font-weight:800;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:all .22s ease;z-index:60;white-space:nowrap;max-width:90vw;text-align:center;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  /* ---------- desktop ---------- */
+  @media (min-width:900px){
+    .shell{
+      max-width:980px;padding:36px 40px 28px;gap:24px;
+      border:1px solid rgba(226,201,143,.18);border-radius:30px;
+      background:rgba(255,255,255,.014);
+      box-shadow:0 40px 90px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05);
+    }
+    .wm{font-size:13.5px}
+    .kicker{font-size:12px}
+    header h1{font-size:42px;margin-top:12px}
+    .rule{margin-top:16px;width:280px}
+    .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:4px}
+    .tool{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;gap:0 12px;padding:20px 18px 18px;border-radius:22px}
+    .t-ico{grid-row:1;grid-column:1;width:52px;height:52px;font-size:27px}
+    .t-body{grid-row:1;grid-column:2;align-self:center}
+    .t-ttl{font-size:19px;margin-top:4px}
+    .t-desc{grid-row:2;grid-column:1 / -1;margin-top:12px;font-size:12.5px;line-height:1.55}
+    .t-arrow{position:absolute;right:16px;bottom:16px;width:30px;height:30px}
+    .t-desc{padding-right:36px}
+    .quick{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .q{justify-content:center;padding:12px 14px;border-radius:15px}
+    .q-t{flex:none}
+    footer{font-size:11px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <header>
+    <div class="wm">✦ 돈세는구멍 ✦</div>
+    <p class="kicker">무료 웹툴 3종 · 가입 없이 · 2027. 1. 기준</p>
+    <h1>모르면 새는 내 돈,<br><em>10초</em> 만에 직접 체크하세요</h1>
+    <div class="rule" aria-hidden="true">✦</div>
+  </header>
+
+  <nav class="tools" aria-label="무료 웹툴 3종">
+    <a class="tool" href="../baby-benefits/">
+      <span class="t-ico" aria-hidden="true">👶</span>
+      <span class="t-body">
+        <span class="t-tag"><i>01</i>아이 키우는 집</span>
+        <span class="t-ttl">임신~24개월 지원금 계산기</span>
+        <span class="t-desc">단태아·쌍둥이, 첫째·둘째만 고르면 예상 총지원금과 신청 기한이 바로 나와요</span>
+      </span>
+      <span class="t-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a class="tool" href="../sleeping-money/">
+      <span class="t-ico" aria-hidden="true">🚗</span>
+      <span class="t-body">
+        <span class="t-tag"><i>02</i>직장인·자차·일반</span>
+        <span class="t-ttl">잠자는 내 돈 6곳 조회 허브</span>
+        <span class="t-desc">차 살 때 낸 돈부터 숨은 보험금까지 — 5년 안에 찾지 않으면 그냥 사라져요</span>
+      </span>
+      <span class="t-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a class="tool" href="../parents-benefits/">
+      <span class="t-ico" aria-hidden="true">👵</span>
+      <span class="t-body">
+        <span class="t-tag"><i>03</i>부모님 60대+</span>
+        <span class="t-ttl">부모님 혜택 5가지 체크기</span>
+        <span class="t-desc">기초연금·틀니임플란트·교통통신비·건강돌봄·인적공제 — 상황만 체크하면 예상 금액까지</span>
+      </span>
+      <span class="t-arrow" aria-hidden="true">→</span>
+    </a>
+  </nav>
+
+  <nav class="quick" aria-label="바로가기">
+    <a class="q" href="https://www.youtube.com/@%EB%8F%88%EC%84%B8%EB%8A%94%EA%B5%AC%EB%A9%8D/videos" target="_blank" rel="noopener noreferrer"><span class="q-ico" aria-hidden="true">▶</span><span class="q-t">돈세는구멍 유튜브</span><span class="q-a" aria-hidden="true">↗</span></a>
+    <a class="q" href="https://smartstore.naver.com/ha-two-makes?ch=web_toolkit" target="_blank" rel="noopener noreferrer"><span class="q-ico" aria-hidden="true">🛒</span><span class="q-t">하two가게 스마트스토어</span><span class="q-a" aria-hidden="true">↗</span></a>
+    <button class="q" type="button" id="copyBtn"><span class="q-ico" aria-hidden="true">🔗</span><span class="q-t">내 링크 복사하기</span><span class="q-a" aria-hidden="true">⧉</span></button>
+  </nav>
+
+  <footer>
+    <div><b>✦ 돈세는구멍 ✦</b> · 지나가는 행인</div>
+    <div>무료 · 로그인 없음 · 개인정보 수집 없음 · 금액은 2027. 1. 2. 기준</div>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  function qs(s){ return document.querySelector(s); }
+  function toast(msg){
+    var t = qs("#toast");
+    if(!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove("show"); }, 1900);
+  }
+  function fallbackCopy(url){
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      toast("링크를 복사했어요");
+    }catch(e){ toast(url); }
+  }
+  function copyLink(){
+    var url = location.href.split("#")[0];
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){ toast("링크를 복사했어요"); }, function(){ fallbackCopy(url); });
+    } else {
+      fallbackCopy(url);
+    }
+  }
+  var btn = qs("#copyBtn");
+  if(btn) btn.addEventListener("click", copyLink);
+})();
+</script>
+</body>
+</html>
